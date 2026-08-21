@@ -1,0 +1,94 @@
+FANTACALCIO 2026/27 — 8 managers, 500 credits
+Strategy: unique D + one C star + one A star. Budgets P22 / D65 / C90 / A323.
+Rank = FotMob production scored with THIS league's bonus/malus.
+Gol +3, assist +1, CS +2, GA -1, Y -0.5, R -1, pen saved +3.
+
+FVMp = market anchor; Q = FotMob quality 0-100; Target = price I want; MAX = personal ceiling.
+
+=== GOALKEEPER ===
+ 1. Butez                  Como        Q  72.9 FM 7.38 19cs 29ga b 10.5 | FVMp  28.0 | tgt  17 MAX  19 | ELITE
+ 2. Svilar                 Roma        Q  55.0 FM 7.26 18cs 31ga b  5.0 | FVMp  32.5 | tgt  18 MAX  19 | ELITE
+ 3. Martinez Jo.           Inter       Q  53.4 FM 7.25  3cs  4ga b  2.0 | FVMp  31.5 | tgt  17 MAX  18 | TOP
+ 4. Milinkovic-Savic V.    Napoli      Q  65.8 FM 7.16 11cs 24ga b  7.0 | FVMp   5.0 | tgt   7 MAX   8 | TOP
+ 5. Di Gregorio            Juventus    Q  48.3 FM 7.08 13cs 25ga b  3.5 | FVMp  20.0 | tgt  12 MAX  13 | TOP EXIT
+ 6. Mandas                 Lazio       Q   n/a FM   n/a  0cs  0ga b  0.0 | FVMp  15.0 | tgt  10 MAX  11 | TOP
+ 7. Carnesecchi            Atalanta    Q  32.1 FM 7.23 13cs 35ga b -3.0 | FVMp  26.0 | tgt  13 MAX  14 | TOP
+ 8. Stankovic F.           Venezia     Q  32.3 FM 7.32 16cs 31ga b  1.0 | FVMp   7.0 | tgt   5 MAX   5 | STRONG LWR
+ 9. Thiam                  Monza       Q  33.2 FM 7.32 16cs 32ga b  2.0 | FVMp   6.0 | tgt   5 MAX   5 | STRONG LWR
+10. Palmisani              Frosinone   Q  38.1 FM 7.62 14cs 34ga b  1.5 | FVMp   4.0 | tgt   3 MAX   4 | STRONG LWR
+11. Meret                  Napoli      Q  29.1 FM 6.96  3cs 12ga b -6.5 | FVMp  22.5 | tgt  11 MAX  12 | STRONG
+12. Pessina Mas.           Bologna     Q  52.5 FM 7.47  2cs  2ga b  2.0 | FVMp   0.5 | tgt   4 MAX   5 | STRONG
+13. Maignan                Milan       Q  28.8 FM 7.25 13cs 35ga b -5.0 | FVMp  25.0 | tgt  12 MAX  13 | STRONG
+14. Turati                 Sassuolo    Q  37.8 FM 7.21  2cs  7ga b -3.0 | FVMp   1.5 | tgt   4 MAX   4 | STRONG
+15. Provedel               Inter       Q  37.2 FM 7.21 12cs 27ga b -0.5 | FVMp   2.5 | tgt   4 MAX   4 | STRONG
+16. Terracciano            Milan       Q  46.0 FM 7.06  1cs  0ga b  2.0 | FVMp   0.5 | tgt   4 MAX   4 | STRONG
+17. Muric                  Sassuolo    Q  29.7 FM 7.29  6cs 43ga b-30.0 | FVMp   7.5 | tgt   5 MAX   5 | VALUE
+18. Christensen O.         Fiorentina  Q  42.3 FM 7.97  0cs  1ga b -1.0 | FVMp   0.5 | tgt   4 MAX   4 | VALUE
+19. Contini                Napoli      Q  40.2 FM 6.02  0cs  0ga b  0.0 | FVMp   0.5 | tgt   3 MAX   3 | VALUE
+20. Sportiello             Atalanta    Q  40.1 FM 6.43  0cs  1ga b -1.0 | FVMp   0.5 | tgt   3 MAX   3 | VALUE
+
+=== DEFENDER ===
+ 1. Dimarco                Inter       Q  95.6 FM 7.74  7g 17a b 36.5 | FVMp 132.5 | tgt  49 MAX  54 | ELITE UNIQUE
+ 2. Bremer                 Juventus    Q  56.6 FM 7.31  4g  3a b 12.5 | FVMp  25.0 | tgt   7 MAX   8 | ELITE
+ 3. Pavlovic               Milan       Q  51.5 FM 7.17  5g  1a b 14.0 | FVMp  24.0 | tgt   7 MAX   8 | ELITE
+ 4. Bisseck                Inter       Q  53.0 FM 7.25  3g  1a b  9.0 | FVMp  16.5 | tgt   6 MAX   6 | ELITE
+ 5. Scalvini               Atalanta    Q  55.1 FM 7.29  3g  1a b  9.0 | FVMp  14.0 | tgt   5 MAX   6 | ELITE
+ 6. Solet                  Udinese     Q  48.2 FM 7.23  3g  1a b  9.5 | FVMp  23.0 | tgt   7 MAX   7 | ELITE
+ 7. Rrahmani               Napoli      Q  47.9 FM 7.34  2g  1a b  5.5 | FVMp  23.5 | tgt   7 MAX   7 | TOP
+ 8. Ostigard               Genoa       Q  48.7 FM 7.16  5g  1a b 12.5 | FVMp  20.0 | tgt   6 MAX   6 | TOP
+ 9. Couto                  Como        Q  49.5 FM 7.09  2g  2a b  6.0 | FVMp  13.5 | tgt   6 MAX   6 | TOP NEW
+10. Di Lorenzo             Napoli      Q  44.7 FM 7.14  2g  1a b  6.5 | FVMp  20.0 | tgt   6 MAX   6 | TOP
+11. Mancini                Roma        Q  42.8 FM 7.21  4g  2a b  9.5 | FVMp  24.5 | tgt   6 MAX   7 | TOP
+12. Molina N.              Roma        Q  43.1 FM 6.98  2g  2a b  6.0 | FVMp  43.5 | tgt   8 MAX   8 | TOP NEW
+13. Spinazzola             Napoli      Q  52.2 FM 6.94  3g  3a b 11.5 | FVMp  12.0 | tgt   5 MAX   5 | TOP
+14. Kalulu                 Juventus    Q  42.2 FM 7.24  2g  4a b  8.0 | FVMp  23.0 | tgt   6 MAX   7 | TOP
+15. Bastoni                Inter       Q  42.7 FM 7.42  1g  4a b  4.0 | FVMp  22.0 | tgt   6 MAX   6 | TOP
+16. Wesley                 Roma        Q  40.5 FM 7.16  5g  0a b 10.5 | FVMp  41.5 | tgt   9 MAX  10 | TOP
+17. Doekhi                 Lazio       Q  43.9 FM 6.94  5g  0a b 13.0 | FVMp  11.0 | tgt   5 MAX   5 | TOP NEW
+18. Zappacosta             Atalanta    Q  44.6 FM 6.98  3g  3a b 10.5 | FVMp  12.0 | tgt   5 MAX   5 | TOP
+19. Cambiaso               Juventus    Q  42.2 FM 7.06  3g  4a b 10.5 | FVMp  13.5 | tgt   5 MAX   5 | STRONG
+20. N'Dicka                Roma        Q  40.0 FM 7.12  3g  0a b  6.5 | FVMp  22.0 | tgt   6 MAX   6 | STRONG
+
+=== MIDFIELDER ===
+ 1. Paz N.                 Como        Q  88.5 FM 7.67 12g  6a b 39.5 | FVMp 125.0 | tgt  54 MAX  59 | ELITE
+ 2. Calhanoglu             Inter       Q  91.5 FM 7.80  9g  4a b 27.5 | FVMp 115.0 | tgt  52 MAX  57 | ELITE
+ 3. Pulisic                Milan       Q  82.6 FM 7.11  8g  4a b 28.0 | FVMp  90.0 | tgt  38 MAX  41 | ELITE FIT?
+ 4. McTominay              Napoli      Q  75.8 FM 7.30 10g  3a b 32.5 | FVMp 120.0 | tgt  49 MAX  54 | ELITE
+ 5. Orsolini               Bologna     Q  76.3 FM 7.02 10g  1a b 30.0 | FVMp 100.0 | tgt  44 MAX  48 | ELITE
+ 6. Baturina               Como        Q  80.3 FM 7.24  6g  3a b 21.0 | FVMp  51.0 | tgt  31 MAX  34 | ELITE
+ 7. De Bruyne              Napoli      Q  82.0 FM 7.27  5g  2a b 16.5 | FVMp  49.0 | tgt  31 MAX  33 | TOP
+ 8. Rabiot                 Milan       Q  61.0 FM 7.48  6g  4a b 19.0 | FVMp  64.0 | tgt  30 MAX  32 | TOP
+ 9. Da Cunha               Como        Q  60.7 FM 7.33  6g  4a b 20.0 | FVMp  45.0 | tgt  25 MAX  27 | TOP
+10. Zambo Anguissa         Napoli      Q  63.8 FM 7.05  4g  1a b 12.5 | FVMp  27.0 | tgt  21 MAX  22 | TOP
+11. Vlasic                 Torino      Q  56.8 FM 7.18  8g  3a b 23.5 | FVMp  40.0 | tgt  23 MAX  24 | TOP
+12. Zielinski              Inter       Q  65.5 FM 7.23  6g  3a b 19.5 | FVMp  20.5 | tgt  19 MAX  20 | TOP
+13. Barella                Inter       Q  54.6 FM 7.44  3g  8a b 13.5 | FVMp  40.0 | tgt  22 MAX  24 | TOP
+14. McKennie               Juventus    Q  53.7 FM 7.22  5g  5a b 17.5 | FVMp  34.0 | tgt  20 MAX  22 | TOP
+15. Alajbegovic            Juventus    Q  52.1 FM 7.37  9g  3a b 28.0 | FVMp  28.0 | tgt  15 MAX  16 | TOP LWR
+16. Conceicao              Juventus    Q  53.7 FM 7.21  3g  5a b 12.5 | FVMp  30.0 | tgt  19 MAX  20 | TOP
+17. Atta                   Fiorentina  Q  50.4 FM 6.99  5g  3a b 16.5 | FVMp  43.5 | tgt  22 MAX  24 | TOP
+18. Ekkelenkamp            Udinese     Q  54.8 FM 6.93  5g  3a b 17.5 | FVMp  20.5 | tgt  17 MAX  18 | TOP
+19. Schmid                 Frosinone   Q  54.8 FM 7.25  4g  8a b 18.0 | FVMp  15.0 | tgt  21 MAX  21 | STRONG NEW
+20. Modric                 Milan       Q  51.0 FM 7.58  2g  3a b  7.0 | FVMp  25.0 | tgt  17 MAX  18 | STRONG
+
+=== ATTACKER ===
+ 1. Martinez L.            Inter       Q  90.2 FM 7.47 17g  6a b 55.0 | FVMp 185.0 | tgt 152 MAX 168 | ELITE
+ 2. Malen                  Roma        Q  88.7 FM 7.30 14g  2a b 43.5 | FVMp 182.5 | tgt 150 MAX 165 | ELITE
+ 3. Thuram                 Inter       Q  86.9 FM 7.28 13g  6a b 44.0 | FVMp 140.0 | tgt 127 MAX 140 | ELITE
+ 4. Scamacca               Atalanta    Q  79.1 FM 6.93 10g  1a b 30.0 | FVMp  65.5 | tgt  83 MAX  88 | TOP
+ 5. Douvikas               Como        Q  69.6 FM 6.82 14g  1a b 43.0 | FVMp  78.5 | tgt  83 MAX  88 | TOP
+ 6. Yildiz                 Juventus    Q  65.0 FM 7.50 10g  6a b 35.0 | FVMp  96.0 | tgt  89 MAX  94 | TOP
+ 7. Krstovic               Atalanta    Q  69.0 FM 7.02 10g  5a b 33.0 | FVMp  47.5 | tgt  67 MAX  71 | TOP
+ 8. Hojlund                Napoli      Q  58.7 FM 6.83 12g  5a b 40.5 | FVMp 135.5 | tgt 105 MAX 111 | TOP
+ 9. Leao                   Milan       Q  59.8 FM 7.05  9g  3a b 27.5 | FVMp  60.0 | tgt  59 MAX  62 | TOP FIT? EXIT
+10. Davis K.               Udinese     Q  59.4 FM 6.96 10g  4a b 31.5 | FVMp  61.0 | tgt  67 MAX  71 | TOP
+11. Dovbyk                 Bologna     Q  68.7 FM 6.59  3g  1a b 10.0 | FVMp  36.5 | tgt  61 MAX  63 | STRONG
+12. Esposito F.P.          Inter       Q  58.2 FM 6.78  7g  3a b 23.5 | FVMp  46.5 | tgt  59 MAX  61 | STRONG
+13. Berardi                Sassuolo    Q  56.2 FM 7.13  8g  4a b 26.0 | FVMp  57.5 | tgt  55 MAX  57 | STRONG FIT?
+14. Simeone                Torino      Q  57.7 FM 6.81 11g  0a b 32.5 | FVMp  41.0 | tgt  56 MAX  57 | STRONG
+15. Santos A.              Napoli      Q  57.6 FM 7.19  4g  0a b 11.5 | FVMp  28.5 | tgt  49 MAX  51 | STRONG
+16. Kean                   Fiorentina  Q  47.1 FM 6.79  8g  1a b 23.0 | FVMp 100.0 | tgt  79 MAX  81 | STRONG
+17. Nkunku                 Milan       Q  66.6 FM 6.81  7g  3a b 24.0 | FVMp  12.5 | tgt  47 MAX  49 | STRONG EXIT
+18. Adams A.               Venezia     Q  56.0 FM 6.68 10g  3a b 31.5 | FVMp  25.5 | tgt  63 MAX  65 | STRONG NEW
+19. Boga                   Juventus    Q  64.8 FM 6.98  4g  1a b 12.5 | FVMp  12.5 | tgt  46 MAX  47 | STRONG
+20. Raspadori              Atalanta    Q  52.2 FM 6.93  3g  1a b 10.0 | FVMp  31.0 | tgt  47 MAX  48 | STRONG

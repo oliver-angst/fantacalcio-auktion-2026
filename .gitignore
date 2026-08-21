@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Excel lock files
+~$*
+
+# FotMob raw cache is large and not needed to run the board
+data/fotmob_cache/

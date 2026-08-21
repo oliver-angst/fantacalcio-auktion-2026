@@ -1,0 +1,16 @@
+{
+  "me": "Oliver",
+  "managers": [
+    "Oliver",
+    "Gaetano",
+    "Samuele",
+    "Manuel",
+    "Gianluca",
+    "Danilo",
+    "Lorenzo",
+    "Amato"
+  ],
+  "current_role": "P",
+  "flexible_reserve": true,
+  "purchases": []
+}

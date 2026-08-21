@@ -1,0 +1,506 @@
+Id,R,Nome,Squadra,fotmob_id,fotmob_name,fotmob_team_id,fotmob_role,match_score,match_method
+5841,P,Svilar,Roma,768474.0,Mile Svilar,8686.0,P,100.0,squad
+5116,P,Martinez Jo.,Inter,,,,,,
+4431,P,Carnesecchi,Atalanta,1013021.0,Marco Carnesecchi,8524.0,P,100.0,squad
+6966,P,Butez,Como,560939.0,Jean Butez,10171.0,P,100.0,squad
+4312,P,Maignan,Milan,466439.0,Mike Maignan,8564.0,P,100.0,squad
+2521,P,De Gea,Fiorentina,182917.0,David de Gea,8535.0,P,100.0,squad
+572,P,Meret,Napoli,577912.0,Alex Meret,9875.0,P,100.0,squad
+133,P,Skorupski,Bologna,178732.0,Lukasz Skorupski,9857.0,P,100.0,squad
+4360,P,Caprile,Cagliari,958422.0,Elia Caprile,8529.0,P,100.0,squad
+5876,P,Di Gregorio,Juventus,766062.0,Michele Di Gregorio,9885.0,P,100.0,squad
+6482,P,Mandas,Lazio,915156.0,Christos Mandas,8543.0,P,100.0,squad
+6462,P,Okoye,Udinese,1091193.0,Maduka Okoye,8600.0,P,100.0,squad
+7332,P,Bijlow,Genoa,721533.0,Justin Bijlow,10233.0,P,100.0,squad
+2134,P,Falcone,Lecce,362200.0,Wladimiro Falcone,9888.0,P,100.0,squad
+7411,P,Daffara,Parma,1519035.0,Giovanni Daffara,10167.0,P,100.0,squad
+6641,P,Suzuki,Parma,1053679.0,Zion Suzuki,10252.0,P,92.0,search
+4236,P,Muric,Sassuolo,760752.0,Arijanet Muric,7943.0,P,100.0,squad
+218,P,Perin,Juventus,181910.0,Mattia Perin,9885.0,P,100.0,squad
+6248,P,Stankovic F.,Venezia,1130600.0,Filip Stankovic,7881.0,P,112.0,squad
+4485,P,Thiam,Monza,955947.0,Demba Thiam,6504.0,P,100.0,squad
+2170,P,Milinkovic-Savic V.,Napoli,543021.0,Vanja Milinkovic-Savic,9875.0,P,112.0,squad
+6415,P,Palmisani,Frosinone,1289655.0,Lorenzo Palmisani,9891.0,P,100.0,squad
+7463,P,Desplanches,Frosinone,1280112.0,Sebastiano Desplanches,9891.0,P,100.0,squad
+2814,P,Provedel,Inter,364822.0,Ivan Provedel,8636.0,P,100.0,squad
+4,P,Sportiello,Atalanta,212630.0,Marco Sportiello,8524.0,P,100.0,squad
+7533,P,Happonen,Bologna,1813717.0,Ukko Happonen,9857.0,P,100.0,squad
+7172,P,Pessina Mas.,Bologna,,,,,,
+6650,P,Sherri,Cagliari,1178779.0,Alen Sherri,8529.0,P,100.0,squad
+7301,P,Tornqvist,Como,1122424.0,Noel Törnqvist,10171.0,P,100.0,squad
+2809,P,Vigorito,Como,111741.0,Mauro Vigorito,10171.0,P,100.0,squad
+6403,P,Christensen O.,Fiorentina,806972.0,Oliver Christensen,8535.0,P,112.0,squad
+158,P,Lezzerini,Fiorentina,282059.0,Luca Lezzerini,8535.0,P,100.0,squad
+7466,P,Lolic,Frosinone,1329536.0,Eldin Lolic,9891.0,P,100.0,squad
+219,P,Sommariva,Genoa,577914.0,Daniele Sommariva,10233.0,P,107.0,search
+6569,P,Stolz,Genoa,951238.0,Franz Stolz,10233.0,P,100.0,squad
+1926,P,Di Gennaro,Inter,417743.0,Raffaele Di Gennaro,8636.0,P,100.0,squad
+1930,P,Pinsoglio,Juventus,196074.0,Carlo Pinsoglio,9885.0,P,100.0,squad
+7337,P,Motta,Lazio,1621082.0,Edoardo Motta,8543.0,P,100.0,squad
+7534,P,Renzetti,Lazio,1444195.0,Davide Renzetti,8543.0,P,100.0,squad
+2815,P,Terracciano,Milan,281762.0,Pietro Terracciano,8564.0,P,100.0,squad
+6813,P,Torriani,Milan,1642393.0,Lorenzo Torriani,8564.0,P,100.0,squad
+6682,P,Pizzignacco,Monza,917464.0,Semuel Pizzignacco,6504.0,P,100.0,squad
+7475,P,Strajnar,Monza,1804416.0,Aljaz Strajnar,6504.0,P,100.0,squad
+2845,P,Contini,Napoli,517068.0,Nikita Contini,9875.0,P,100.0,squad
+6662,P,Corvi,Parma,1117310.0,Edoardo Corvi,10167.0,P,100.0,squad
+7048,P,De Marzi,Roma,1667016.0,Giorgio De Marzi,597676.0,P,100.0,search
+610,P,Gollini,Roma,553849.0,Pierluigi Gollini,8686.0,P,100.0,squad
+4518,P,Russo A.,Sassuolo,975170.0,Alessandro Russo,7943.0,P,112.0,squad
+4867,P,Turati,Sassuolo,869054.0,Stefano Turati,7943.0,P,100.0,squad
+7457,P,Mascardi,Torino,1577119.0,Diego Mascardi,9804.0,P,100.0,squad
+5320,P,Paleari,Torino,415137.0,Alberto Paleari,9804.0,P,100.0,squad
+7363,P,Siviero,Torino,1817264.0,Lapo Siviero,1669202.0,P,100.0,search
+543,P,Padelli,Udinese,42692.0,Daniele Padelli,8600.0,P,100.0,squad
+5707,P,Piana,Udinese,1146636.0,Edoardo Piana,8600.0,P,100.0,squad
+6671,P,Grandi,Venezia,415091.0,Matteo Grandi,7881.0,P,100.0,squad
+7531,P,Pozzi,Venezia,879393.0,Alessio Pozzi,7881.0,P,100.0,squad
+7545,P,Vismara,Atalanta,1594898.0,Paolo Vismara,8524.0,P,100.0,squad
+2127,P,Satalino,Sassuolo,727654.0,Giacomo Satalino,7943.0,P,107.0,search
+7557,P,Penev,Lecce,1879688.0,Plamen Penev,9888.0,P,100.0,squad
+7560,P,Pisseri,Frosinone,415425.0,Matteo Pisseri,9891.0,P,107.0,search
+3,P,Radunovic,Cagliari,435684.0,Boris Radunovic,8529.0,P,100.0,squad
+254,D,Dimarco,Inter,605224.0,Federico Dimarco,8636.0,C,86.0,squad
+4998,D,Molina N.,Roma,726345.0,Nahuel Molina,8686.0,D,112.0,squad
+7181,D,Wesley,Roma,1320176.0,Wesley,8686.0,C,94.0,squad
+4159,D,Akanji,Inter,521318.0,Manuel Akanji,8636.0,D,100.0,squad
+2788,D,Bremer,Juventus,857269.0,Gleison Bremer,9885.0,D,100.0,squad
+2296,D,Mancini,Roma,588687.0,Gianluca Mancini,8686.0,D,100.0,squad
+2120,D,Bastoni,Inter,805451.0,Alessandro Bastoni,8636.0,D,100.0,squad
+5022,D,Pavlovic,Milan,1048023.0,Strahinja Pavlovic,8564.0,D,100.0,squad
+4409,D,Rrahmani,Napoli,544693.0,Amir Rrahmani,9875.0,D,100.0,squad
+4976,D,Kalulu,Juventus,1131217.0,Pierre Kalulu,9885.0,D,100.0,squad
+4317,D,N'Dicka,Roma,787242.0,Evan N'Dicka,8686.0,D,100.0,squad
+6956,D,Solet,Udinese,866708.0,Oumar Solet,8600.0,D,100.0,squad
+2514,D,Stones,Inter,263653.0,John Stones,8636.0,D,100.0,squad
+5833,D,Gila,Milan,1106074.0,Mario Gila,8564.0,D,100.0,squad
+2816,D,Di Lorenzo,Napoli,414906.0,Giovanni Di Lorenzo,9875.0,D,100.0,squad
+5982,D,Spence,Inter,894803.0,Djed Spence,8636.0,D,100.0,squad
+5750,D,Ostigard,Genoa,740944.0,Leo Østigard,10233.0,D,100.0,squad
+6217,D,Bisseck,Inter,889535.0,Yann Aurel Bisseck,8636.0,D,100.0,squad
+5526,D,Scalvini,Atalanta,1202358.0,Giorgio Scalvini,8524.0,D,100.0,squad
+6869,D,Ramon,Como,1413963.0,Jacobo Ramón,10171.0,D,100.0,squad
+5885,D,Dodò,Fiorentina,750734.0,Dodô,8535.0,D,108.0,squad
+4807,D,Hermoso,Roma,671203.0,Mario Hermoso,8686.0,D,100.0,squad
+5514,D,Vasquez,Genoa,914103.0,Johan Vásquez,10233.0,D,100.0,squad
+5520,D,Cambiaso,Juventus,1078846.0,Andrea Cambiaso,9885.0,C,86.0,squad
+5641,D,Chalobah T.,Como,793907.0,Trevoh Chalobah,10171.0,D,112.0,squad
+6046,D,Hien,Atalanta,939780.0,Isak Hien,8524.0,D,100.0,squad
+554,D,Zappacosta,Atalanta,244811.0,Davide Zappacosta,8524.0,C,86.0,squad
+6042,D,Lucumì,Juventus,860913.0,Jhon Lucumí,9885.0,D,100.0,squad
+4734,D,Miranda J.,Bologna,873956.0,Juan Miranda,9857.0,D,112.0,squad
+4210,D,Mina,Cagliari,496042.0,Yerry Mina,8529.0,D,100.0,squad
+5365,D,Dragusin,Fiorentina,1203661.0,Radu Dragusin,8535.0,D,100.0,squad
+6531,D,Jimenez A.,Fiorentina,1526689.0,Álex Jiménez,8535.0,D,112.0,squad
+6814,D,Norton-Cuffy,Genoa,1214915.0,Brooke Norton-Cuffy,10233.0,C,86.0,squad
+4657,D,Celik,Juventus,867225.0,Zeki Çelik,9885.0,C,86.0,squad
+6496,D,Bartesaghi,Milan,1385856.0,Davide Bartesaghi,8564.0,C,86.0,squad
+1852,D,Spinazzola,Napoli,215242.0,Leonardo Spinazzola,9875.0,C,86.0,squad
+6664,D,Delprato,Parma,935380.0,Enrico Del Prato,10167.0,D,96.0,squad
+5862,D,Valeri,Parma,867789.0,Emanuele Valeri,10167.0,C,86.0,squad
+7529,D,Koulierakis,Roma,1337884.0,Konstantinos Koulierakis,8686.0,D,100.0,squad
+4994,D,Vojvoda,Udinese,560945.0,Mërgim Vojvoda,8600.0,A,86.0,squad
+6727,D,Couto,Como,1109171.0,Yan Couto,10171.0,C,86.0,squad
+5701,D,Obert,Cagliari,1289961.0,Adam Obert,8529.0,D,100.0,squad
+7414,D,Kaiki,Como,1459564.0,Kaiki,10171.0,D,108.0,squad
+5877,D,Carlos Augusto,Inter,940829.0,Carlos Augusto,8636.0,D,108.0,squad
+6320,D,Doekhi,Lazio,724196.0,Danilho Doekhi,8543.0,D,100.0,squad
+460,D,Romagnoli,Lazio,362195.0,Alessio Romagnoli,8543.0,D,100.0,squad
+6989,D,Tiago Gabriel,Lecce,1574492.0,Tiago Gabriel,9888.0,D,108.0,squad
+4401,D,Gabbia,Milan,844996.0,Matteo Gabbia,8564.0,D,100.0,squad
+4751,D,Tomori,Milan,749662.0,Fikayo Tomori,8564.0,D,100.0,squad
+2724,D,Buongiorno,Napoli,823018.0,Alessandro Buongiorno,9875.0,D,100.0,squad
+6672,D,Idzes,Sassuolo,937412.0,Jay Idzes,7943.0,D,100.0,squad
+6642,D,Coco,Torino,941953.0,Saúl Coco,9804.0,D,100.0,squad
+5010,D,Ismajli,Torino,750880.0,Ardian Ismajli,9804.0,D,100.0,squad
+6485,D,Kristensen T.,Atalanta,1190029.0,Thomas Kristensen,8524.0,D,112.0,squad
+6916,D,Ahanor,Atalanta,1669629.0,Honest Ahanor,8524.0,D,100.0,squad
+4887,D,Bellanova,Atalanta,902651.0,Raoul Bellanova,8524.0,C,86.0,squad
+7219,D,Bernasconi,Atalanta,1191093.0,Lorenzo Bernasconi,8524.0,C,86.0,squad
+7212,D,Heggem,Bologna,935550.0,Torbjørn Heggem,9857.0,D,100.0,squad
+4433,D,Zortea,Bologna,1080669.0,Nadir Zortea,9857.0,D,100.0,squad
+6867,D,Valle,Como,1384881.0,Álex Valle,10171.0,D,100.0,squad
+7294,D,Valdepenas,Fiorentina,,,,,,
+7410,D,Viery,Fiorentina,1501917.0,Viery,8535.0,D,108.0,squad
+4952,D,Monterisi,Frosinone,1117058.0,Ilario Monterisi,9891.0,D,100.0,squad
+6660,D,Marcandalli,Genoa,1436436.0,Alessandro Marcandalli,10233.0,D,100.0,squad
+4177,D,Pavard,Inter,611223.0,Benjamin Pavard,8636.0,D,100.0,squad
+5620,D,Tavares N.,Lazio,957118.0,Nuno Tavares,8543.0,D,112.0,squad
+2188,D,Marusic,Lazio,478447.0,Adam Marusic,8543.0,D,100.0,squad
+4502,D,Gallo,Lecce,879065.0,Antonino Gallo,9888.0,D,100.0,squad
+7485,D,Mangas,Monza,824655.0,Ricardo Mangas,6504.0,D,100.0,squad
+6202,D,Beukema,Napoli,873573.0,Sam Beukema,9875.0,D,100.0,squad
+6663,D,Circati,Parma,1318686.0,Alessandro Circati,9772.0,D,92.0,search
+6495,D,Comuzzo,Torino,1529222.0,Pietro Comuzzo,9804.0,D,100.0,squad
+5555,D,Kamara H.,Udinese,488415.0,Hassane Kamara,8600.0,C,98.0,squad
+7253,D,Bella-Kotchap,Venezia,951765.0,Armel Bella-Kotchap,7881.0,D,100.0,squad
+7329,D,Obrador,Sassuolo,1167529.0,Rafael Obrador,7943.0,C,86.0,squad
+2640,D,Kolasinac,Atalanta,304345.0,Sead Kolasinac,8524.0,D,100.0,squad
+7068,D,Vitik,Bologna,1198712.0,Martin Vitík,9857.0,D,100.0,squad
+5678,D,Holm,Bologna,1014630.0,Emil Holm,9857.0,D,100.0,squad
+7532,D,Kofler,Cagliari,1396084.0,Raphael Kofler,8529.0,D,100.0,squad
+7274,D,Zè Pedro,Cagliari,957107.0,Zé Pedro,8529.0,D,108.0,squad
+6893,D,Kempf,Como,355356.0,Marc-Oliver Kempf,10171.0,D,100.0,squad
+5449,D,Parisi,Fiorentina,1093285.0,Fabiano Parisi,8535.0,C,86.0,squad
+7469,D,Bracaglia,Frosinone,1396091.0,Gabriele Bracaglia,9891.0,D,100.0,squad
+6238,D,Oyono A.,Frosinone,1235421.0,Anthony Oyono,9891.0,D,112.0,squad
+2593,D,Martin,Genoa,684981.0,Aarón Martín,10233.0,C,86.0,squad
+6766,D,Kelly L.,Juventus,819215.0,Lloyd Kelly,9885.0,D,112.0,squad
+4817,D,Pedraza,Lazio,629594.0,Alfonso Pedraza,8543.0,D,100.0,squad
+6632,D,Gaspar K.,Lecce,1206806.0,Kialonda Gaspar,9888.0,D,112.0,squad
+6990,D,Veiga D.,Lecce,1306664.0,Danilo Veiga,9888.0,D,112.0,squad
+5840,D,Olivera,Napoli,729093.0,Mathías Olivera,9875.0,D,100.0,squad
+6986,D,Rensch,Roma,1180321.0,Devyne Rensch,8686.0,C,86.0,squad
+6426,D,Pedersen,Torino,935622.0,Marcus Holmgren Pedersen,9804.0,C,86.0,squad
+6890,D,Moreno M.,Venezia,1605748.0,Matías Moreno,7881.0,D,112.0,squad
+5695,D,Haps,Venezia,414232.0,Ridgeciano Haps,7881.0,D,107.0,search
+4461,D,Zappa,Cagliari,949731.0,Gabriele Zappa,8529.0,D,100.0,squad
+7014,D,Smolcic I.,Como,1353289.0,Ivan Smolcic,10171.0,D,112.0,squad
+5603,D,Pongracic,Fiorentina,831474.0,Marin Pongracic,8535.0,D,100.0,squad
+7467,D,Calvani,Frosinone,1415326.0,Gabriele Calvani,9891.0,D,100.0,squad
+7537,D,Mitaj,Genoa,1184458.0,Mario Mitaj,10233.0,D,100.0,squad
+5831,D,Gatti,Juventus,1189288.0,Federico Gatti,9885.0,D,100.0,squad
+7240,D,Siebert,Lecce,1185260.0,Jamil Siebert,9888.0,D,100.0,squad
+2115,D,Delli Carri,Monza,814284.0,Filippo Delli Carri,6504.0,D,100.0,squad
+6659,D,Lucchesi,Monza,1524139.0,Lorenzo Lucchesi,6504.0,D,100.0,squad
+5838,D,Birindelli,Monza,799497.0,Samuele Birindelli,6504.0,C,86.0,squad
+5307,D,Valenti,Parma,968029.0,Lautaro Valenti,10167.0,D,100.0,squad
+6631,D,Ghilardi,Roma,1386006.0,Daniele Ghilardi,8686.0,D,100.0,squad
+4374,D,Walukiewicz,Sassuolo,860592.0,Sebastian Walukiewicz,7943.0,D,100.0,squad
+5851,D,Doig,Sassuolo,1130330.0,Josh Doig,7943.0,D,100.0,squad
+7526,D,Comert,Torino,705484.0,Eray Cömert,9804.0,D,100.0,squad
+4263,D,Kabasele,Udinese,149219.0,Christian Kabasele,8600.0,D,100.0,squad
+5820,D,Bertola,Udinese,1258292.0,Nicolò Bertola,8600.0,D,100.0,squad
+5527,D,Zanoli,Udinese,916710.0,Alessandro Zanoli,8600.0,C,86.0,squad
+7312,D,Arizala,Udinese,1450999.0,Juan Arizala,8600.0,D,100.0,squad
+7538,D,Halhal,Venezia,1298186.0,Redouane Halhal,7881.0,D,100.0,squad
+4845,D,Correia T.,Venezia,992052.0,Thierry Correia,7881.0,D,112.0,squad
+4375,D,Terzic,Frosinone,992025.0,Aleksa Terzic,9891.0,D,100.0,squad
+5578,D,Kossounou,Atalanta,1014496.0,Odilon Kossounou,8524.0,D,100.0,squad
+5498,D,Casale,Bologna,814398.0,Nicolò Casale,9857.0,D,100.0,squad
+7268,D,Rodriguez Ju.,Cagliari,,,,,,
+7125,D,Idrissi R.,Cagliari,1668219.0,Riyad Idrissi,8529.0,D,112.0,squad
+4378,D,Ranieri L.,Fiorentina,935406.0,Luca Ranieri,8535.0,D,112.0,squad
+7175,D,Joao Mario,Fiorentina,958421.0,João Mário,8535.0,D,108.0,squad
+7540,D,Akpoguma,Frosinone,353519.0,Kevin Akpoguma,9891.0,D,100.0,squad
+5757,D,Cittadini,Frosinone,1327513.0,Giorgio Cittadini,9891.0,D,100.0,squad
+7012,D,Provstgaard,Lazio,1333331.0,Oliver Provstgaard,8543.0,D,100.0,squad
+7131,D,Floriani Mussolini,Lazio,1307957.0,Romano Floriani Mussolini,8543.0,C,86.0,squad
+5739,D,De Winter,Milan,1200630.0,Koni De Winter,8564.0,D,100.0,squad
+5273,D,Estupinan,Milan,688278.0,Pervis Estupinán,8564.0,C,86.0,squad
+7238,D,Kouadio,Monza,1676901.0,Eddy Kouadio,6504.0,D,100.0,squad
+4925,D,Carboni A.,Monza,1123969.0,Andrea Carboni,6504.0,D,112.0,squad
+7235,D,Troilo,Parma,1520184.0,Mariano Troilo,10167.0,D,100.0,squad
+7255,D,Britschgi,Parma,1693531.0,Sascha Britschgi,10167.0,C,86.0,squad
+6985,D,Candè,Sassuolo,1041522.0,Fali Candé,7943.0,D,100.0,squad
+6892,D,Schingtienne,Venezia,1352744.0,Joël Schingtienne,7881.0,D,100.0,squad
+6673,D,Sverko,Venezia,782703.0,Marin Sverko,7881.0,D,100.0,squad
+6821,D,Hainaut,Venezia,1290968.0,Antoine Hainaut,7881.0,C,86.0,squad
+7326,D,Helland,Bologna,1503574.0,Eivind Helland,9857.0,D,100.0,squad
+7483,D,Alhassane,Bologna,1333066.0,Rahim Alhassane,9857.0,D,100.0,squad
+6896,D,Van Der Brempt,Como,1082597.0,Ignace Van Der Brempt,10171.0,D,94.0,squad
+6977,D,Otoa,Genoa,1404077.0,Sebastian Otoa,10233.0,D,100.0,squad
+7413,D,Puczka,Genoa,1405996.0,David Puczka,10233.0,D,100.0,squad
+791,D,Sabelli,Genoa,364104.0,Stefano Sabelli,10233.0,C,86.0,squad
+2263,D,Lazzari,Lazio,662205.0,Manuel Lazzari,8543.0,D,100.0,squad
+2728,D,Pellegrini Lu.,Lazio,,,,,,
+6883,D,Jean,Lecce,1388474.0,Gaby Jean,9888.0,D,100.0,squad
+7525,D,Diawara S.,Milan,1669433.0,Sankhoun Diawara,8564.0,D,112.0,squad
+6638,D,Marin R.,Napoli,1313884.0,Rafa Marín,9875.0,D,112.0,squad
+252,D,Biraghi,Torino,239350.0,Cristiano Biraghi,9804.0,C,86.0,squad
+6925,D,Palma,Udinese,1645922.0,Matteo Palma,8600.0,D,100.0,squad
+5994,D,Ebosse,Udinese,769167.0,Enzo Ebosse,8600.0,D,100.0,squad
+7478,D,Franjic,Venezia,1072710.0,Bartol Franjic,7881.0,D,100.0,squad
+6681,D,Sagrado,Venezia,1388039.0,Richie Sagrado,7881.0,C,86.0,squad
+7548,D,Aurelio,Cagliari,1165232.0,Giuseppe Aurelio,8529.0,C,86.0,squad
+487,D,De Silvestri,Bologna,25587.0,Lorenzo De Silvestri,9857.0,D,100.0,squad
+418,D,Goldaniga,Como,362121.0,Edoardo Goldaniga,10171.0,D,100.0,squad
+7407,D,Cuenca A.,Como,1665439.0,Andrés Cuenca,9869.0,D,104.0,search
+5424,D,Amey,Frosinone,1250568.0,Wisdom Amey,9891.0,D,100.0,squad
+7468,D,Gelli J.,Frosinone,1801121.0,Jacopo Gelli,9891.0,D,119.0,search
+7470,D,Oyono J.,Frosinone,1510458.0,Jérémy Oyono,9891.0,D,112.0,squad
+7471,D,Corrado,Frosinone,1115001.0,Niccolò Corrado,9891.0,D,100.0,squad
+6244,D,Matturro,Genoa,1412942.0,Alan Matturro,10233.0,D,100.0,squad
+294,D,Rugani,Juventus,358155.0,Daniele Rugani,9885.0,D,100.0,squad
+6039,D,Cabal,Juventus,1083562.0,Juan Cabal,9885.0,C,86.0,squad
+327,D,Patric,Lazio,358149.0,Patric,8543.0,C,94.0,squad
+7182,D,Ndaba,Lecce,1041508.0,Corrie Ndaba,9888.0,D,100.0,squad
+5399,D,Antov,Monza,899649.0,Valentin Antov,6504.0,D,100.0,squad
+7476,D,Bakoune,Monza,1425693.0,Adam Bakoune,6504.0,C,86.0,squad
+6809,D,Marianucci,Napoli,1529148.0,Luca Marianucci,9875.0,D,100.0,squad
+5481,D,Mazzocchi,Napoli,675327.0,Pasquale Mazzocchi,9875.0,C,86.0,squad
+7202,D,Ndiaye,Parma,1053676.0,Abdoulaye Ndiaye,10167.0,D,100.0,squad
+6149,D,Carboni F.,Parma,1199360.0,Franco Carboni,10167.0,C,98.0,squad
+7260,D,Ziolkowski,Roma,1511063.0,Jan Ziólkowski,8686.0,D,100.0,squad
+6189,D,Missori,Sassuolo,1307979.0,Filippo Missori,7943.0,C,86.0,squad
+7156,D,Pieragnolo,Sassuolo,1329405.0,Edoardo Pieragnolo,7943.0,D,100.0,squad
+7356,D,Mlacic,Udinese,1712223.0,Branimir Mlacic,8600.0,D,100.0,squad
+6021,D,Abankwah,Udinese,1269329.0,James Abankwah,8600.0,D,100.0,squad
+7454,D,Gomes,Venezia,1842921.0,Ale Gomes,7881.0,D,100.0,squad
+6875,C,Paz N.,Como,1347574.0,Nico Paz,10171.0,C,112.0,squad
+4777,C,McTominay,Napoli,843099.0,Scott McTominay,9875.0,C,100.0,squad
+2194,C,Calhanoglu,Inter,304733.0,Hakan Çalhanoglu,8636.0,C,100.0,squad
+2167,C,Orsolini,Bologna,661761.0,Riccardo Orsolini,9857.0,A,86.0,squad
+2423,C,Pulisic,Milan,688295.0,Christian Pulisic,8564.0,A,86.0,squad
+2379,C,Rabiot,Milan,352879.0,Adrien Rabiot,8564.0,C,100.0,squad
+7126,C,Baturina,Como,1215064.0,Martin Baturina,10171.0,A,86.0,squad
+5559,C,Da Cunha,Como,1076647.0,Lucas Da Cunha,10171.0,C,100.0,squad
+2766,C,Zaniolo,Udinese,818893.0,Nicolò Zaniolo,8600.0,A,86.0,squad
+6908,C,Atta,Fiorentina,1428426.0,Arthur Atta,8535.0,C,100.0,squad
+1870,C,Barella,Inter,541820.0,Nicolò Barella,8636.0,C,100.0,squad
+4973,C,McKennie,Juventus,848266.0,Weston McKennie,9885.0,C,100.0,squad
+632,C,Zaccagni,Lazio,541555.0,Mattia Zaccagni,8543.0,A,86.0,squad
+2517,C,De Bruyne,Napoli,169200.0,Kevin De Bruyne,9875.0,C,100.0,squad
+5687,C,Vlasic,Torino,557677.0,Nikola Vlasic,9804.0,C,100.0,squad
+5800,C,Gudmundsson A.,Fiorentina,665188.0,Albert Gudmundsson,8535.0,A,98.0,squad
+7314,C,Taylor K.,Lazio,970565.0,Kenneth Taylor,8543.0,C,112.0,squad
+5792,C,Ederson D.S.,Atalanta,957203.0,,,C,999.0,override
+5119,C,Samardzic,Atalanta,1050178.0,Lazar Samardzic,8524.0,C,100.0,squad
+7129,C,Rodriguez Je.,Como,,,,,,
+7436,C,Alajbegovic,Juventus,1684401.0,Kerim Alajbegovic,9885.0,A,86.0,squad
+6884,C,Conceicao,Juventus,1185336.0,Francisco Conceição,9885.0,A,86.0,squad
+2606,C,Modric,Milan,31097.0,Luka Modric,8564.0,C,100.0,squad
+7078,C,Mastantuono,Fiorentina,1607566.0,Franco Mastantuono,8535.0,A,86.0,squad
+6844,C,Rowe,Bologna,1113694.0,Jonathan Rowe,9857.0,A,86.0,squad
+5823,C,Baldanzi,Genoa,1200591.0,Tommaso Baldanzi,10233.0,C,100.0,squad
+4220,C,Zambo Anguissa,Napoli,612863.0,,,C,999.0,override
+6151,C,Perrone,Como,1336582.0,Máximo Perrone,10171.0,C,100.0,squad
+152,C,Zielinski,Inter,362212.0,Piotr Zielinski,8636.0,C,100.0,squad
+5562,C,Thuram K.,Juventus,980793.0,Khéphren Thuram-Ulien,9885.0,C,98.0,squad
+4892,C,Saelemaekers,Milan,921341.0,Alexis Saelemaekers,8564.0,C,100.0,squad
+536,C,Politano,Napoli,415539.0,Matteo Politano,9875.0,C,100.0,squad
+5589,C,Konè M.,Roma,1016132.0,Manu Koné,8686.0,C,112.0,squad
+5844,C,Thorstvedt,Sassuolo,921921.0,Kristian Thorstvedt,7943.0,C,100.0,squad
+5888,C,Casadei,Torino,1339372.0,Cesare Casadei,9804.0,C,100.0,squad
+6684,C,Ekkelenkamp,Udinese,934156.0,Jurgen Ekkelenkamp,8600.0,C,100.0,squad
+530,C,Pellegrini Lo.,Roma,,,,,,
+2077,C,Pasalic,Atalanta,446266.0,Mario Pasalic,8524.0,C,100.0,squad
+184,C,Bernardeschi,Bologna,414245.0,Federico Bernardeschi,9857.0,A,86.0,squad
+1933,C,Mandragora,Fiorentina,577911.0,Rolando Mandragora,8535.0,C,100.0,squad
+5500,C,Cancellieri,Lazio,1146500.0,Matteo Cancellieri,8543.0,A,86.0,squad
+6398,C,Isaksen,Lazio,1016093.0,Gustav Isaksen,8543.0,A,86.0,squad
+6717,C,Konè I.,Sassuolo,1288119.0,Ismaël Koné,7943.0,C,112.0,squad
+2765,C,Odgaard,Bologna,689680.0,Jens Odgaard,9857.0,C,100.0,squad
+4436,C,Cambiaghi,Bologna,1044029.0,Nicolò Cambiaghi,9857.0,A,86.0,squad
+4465,C,Fagioli,Fiorentina,951712.0,Nicolò Fagioli,8535.0,C,100.0,squad
+6294,C,Ndour,Fiorentina,1246009.0,Cher Ndour,8535.0,C,100.0,squad
+6274,C,Diouf,Inter,1254297.0,Andy Diouf,8636.0,C,100.0,squad
+7070,C,Sucic P.,Inter,1382000.0,Petar Sucic,8636.0,C,112.0,squad
+827,C,Locatelli,Juventus,624166.0,Manuel Locatelli,9885.0,C,100.0,squad
+5878,C,Colpani,Monza,937462.0,Andrea Colpani,6504.0,C,100.0,squad
+7223,C,Vergara,Napoli,1320863.0,Antonio Vergara,9875.0,C,100.0,squad
+779,C,Cristante,Roma,299799.0,Bryan Cristante,8686.0,C,100.0,squad
+7551,C,Schmid,Frosinone,749488.0,Romano Schmid,9891.0,C,100.0,squad
+4364,C,Gaetano,Atalanta,1012842.0,Gianluca Gaetano,8524.0,C,100.0,squad
+5858,C,Ferguson,Bologna,888921.0,Lewis Ferguson,9857.0,C,100.0,squad
+6010,C,Fazzini,Cagliari,1329487.0,Jacopo Fazzini,8529.0,A,86.0,squad
+7472,C,Calò,Frosinone,746829.0,Giacomo Calò,9891.0,C,100.0,squad
+5791,C,Frendrup,Genoa,921543.0,Morten Frendrup,10233.0,C,100.0,squad
+2848,C,Frattesi,Lazio,815431.0,Davide Frattesi,8543.0,C,100.0,squad
+2741,C,Pessina,Monza,566654.0,Matteo Pessina,6504.0,C,100.0,squad
+4287,C,Lobotka,Napoli,308517.0,Stanislav Lobotka,9875.0,C,100.0,squad
+6666,C,Bernabè,Parma,951714.0,Adrián Bernabé,10167.0,C,100.0,squad
+5735,C,Volpato,Sassuolo,1308909.0,Cristian Volpato,7943.0,A,86.0,squad
+6218,C,Oristanio,Torino,1110045.0,Gaetano Oristanio,9804.0,A,86.0,squad
+6783,C,Unai Gomez,Udinese,1436270.0,Unai Gómez,8600.0,C,108.0,squad
+5946,C,Sow,Genoa,707970.0,Djibril Sow,10233.0,C,100.0,squad
+5422,C,Zalewski,Atalanta,1053714.0,Nicola Zalewski,8524.0,C,100.0,squad
+5298,C,Pobega,Bologna,790732.0,Tommaso Pobega,9857.0,C,100.0,squad
+4870,C,Adopo,Cagliari,936164.0,Michel Ndary Adopo,8529.0,C,100.0,squad
+4260,C,Winks,Cagliari,528453.0,Harry Winks,8529.0,C,100.0,squad
+5036,C,Caqueret,Como,846000.0,Maxence Caqueret,10171.0,C,100.0,squad
+6678,C,Liberali,Como,1593861.0,Mattia Liberali,10171.0,C,100.0,squad
+7464,C,Oulai,Fiorentina,1666494.0,Christ Inao Oulaï,8535.0,C,100.0,squad
+6020,C,Ellertsson,Genoa,942193.0,Mikael Egill Ellertsson,10233.0,C,100.0,squad
+5761,C,Zhegrova,Juventus,862616.0,Edon Zhegrova,9885.0,A,86.0,squad
+4459,C,Rovella,Lazio,1020963.0,Nicolò Rovella,8543.0,C,100.0,squad
+5504,C,Coulibaly L.,Lecce,664587.0,Lassana Coulibaly,9888.0,C,112.0,squad
+6549,C,Pierotti,Lecce,1039403.0,Santiago Pierotti,9888.0,A,86.0,squad
+4856,C,Chukwueze,Milan,688300.0,Samuel Chukwueze,8564.0,A,86.0,squad
+6593,C,Akinsanmiro,Monza,1481909.0,Ebenezer Akinsanmiro,6504.0,C,100.0,squad
+4349,C,Nicolussi Caviglia,Parma,845994.0,Hans Nicolussi Caviglia,10167.0,C,100.0,squad
+6680,C,Karlstrom,Udinese,322003.0,Jesper Karlström,8600.0,C,100.0,squad
+5674,C,Basic,Venezia,651435.0,Toma Basic,7881.0,C,100.0,squad
+7528,C,Amondarain,Bologna,1661207.0,Mikel Amondarain,9857.0,C,100.0,squad
+7311,C,Romano,Cagliari,1705649.0,Alessando Romano,8529.0,C,100.0,squad
+6640,C,Felici,Cagliari,1021302.0,Mattia Felici,8529.0,C,100.0,squad
+7412,C,Milla,Como,638090.0,Luis Milla,10171.0,C,100.0,squad
+7127,C,Addai,Como,1347241.0,Jayden Addai,10171.0,A,86.0,squad
+5998,C,Zerbin,Frosinone,850295.0,Alessio Zerbin,9875.0,C,92.0,search
+7409,C,Meichtry,Genoa,1677025.0,Franz-Ethan Meichtry,10233.0,A,86.0,squad
+2857,C,Traorè Hj.,Genoa,,,,,,
+2529,C,Mkhitaryan,Inter,73167.0,Henrikh Mkhitaryan,8636.0,C,100.0,squad
+5685,C,Koopmeiners,Juventus,866516.0,Teun Koopmeiners,9885.0,C,100.0,squad
+6629,C,Dele-Bashiru,Lazio,1091907.0,Fisayo Dele-Bashiru,8543.0,C,100.0,squad
+6015,C,Berisha M.,Lecce,1395728.0,Medon Berisha,9888.0,C,112.0,squad
+7318,C,Gandelman,Lecce,1202114.0,Omri Gandelman,9888.0,C,100.0,squad
+4686,C,Fofana Y.,Milan,954621.0,Youssouf Fofana,8564.0,C,112.0,squad
+6898,C,Keita M.,Parma,1239749.0,Mandela Keita,10167.0,C,112.0,squad
+6190,C,Pisilli,Roma,1451196.0,Niccolò Pisilli,8686.0,C,100.0,squad
+2528,C,Matic,Sassuolo,115067.0,Nemanja Matic,7943.0,C,100.0,squad
+6677,C,Adzic,Sassuolo,1382375.0,Vasilije Adzic,7943.0,C,100.0,squad
+7036,C,Bakola,Sassuolo,1641041.0,Darryl Bakola,7943.0,C,100.0,squad
+7060,C,Cacciamani,Torino,1746591.0,Alessio Cacciamani,9804.0,C,100.0,squad
+6170,C,Gineitis,Torino,1421505.0,Gvidas Gineitis,9804.0,C,100.0,squad
+7198,C,Piotrowski,Udinese,689987.0,Jakub Piotrowski,8600.0,C,100.0,squad
+5507,C,Busio,Venezia,924431.0,Gianluca Busio,7881.0,C,100.0,squad
+5319,C,Sohm,Venezia,975242.0,Simon Sohm,7881.0,C,100.0,squad
+6994,C,Perez K.,Venezia,888167.0,Kike Pérez,7881.0,C,112.0,squad
+7550,C,Grillitsch,Frosinone,617044.0,Florian Grillitsch,9891.0,C,100.0,squad
+22,C,De Roon,Atalanta,198559.0,Marten de Roon,8524.0,C,100.0,squad
+6054,C,Moro N.,Bologna,641595.0,Nikola Moro,9857.0,C,112.0,squad
+6424,C,Prati,Cagliari,1396089.0,Matteo Prati,8529.0,C,100.0,squad
+6206,C,Fabbian,Fiorentina,1276505.0,Giovanni Fabbian,8535.0,C,100.0,squad
+7473,C,Cichella,Frosinone,1670272.0,Matteo Cichella,9891.0,C,100.0,squad
+7474,C,Koutsoupias,Frosinone,1188316.0,Ilias Koutsoupias,9891.0,C,100.0,squad
+7341,C,Amorim,Genoa,1469120.0,Amorim,10233.0,C,108.0,squad
+5301,C,Luis Henrique,Inter,1114635.0,Luis Henrique,8636.0,C,108.0,squad
+4911,C,Douglas Luiz,Juventus,787350.0,Douglas Luiz,9885.0,C,108.0,squad
+333,C,Cataldi,Lazio,362120.0,Danilo Cataldi,8543.0,C,100.0,squad
+7322,C,Ngom,Lecce,1332538.0,Oumar Ngom,9888.0,C,100.0,squad
+5453,C,Ricci S.,Milan,941656.0,Samuele Ricci,8564.0,C,112.0,squad
+7203,C,Jashari,Milan,1163219.0,Ardon Jashari,8564.0,C,100.0,squad
+4199,C,Loftus-Cheek,Milan,604982.0,Ruben Loftus-Cheek,8564.0,C,100.0,squad
+6252,C,Folorunsho,Napoli,822440.0,Michael Folorunsho,9875.0,C,100.0,squad
+6207,C,Almqvist,Parma,822589.0,Pontus Almqvist,10167.0,C,100.0,squad
+6271,C,El Aynaoui,Roma,1274060.0,Neil El Aynaoui,8686.0,C,100.0,squad
+7535,C,Fitz-Jim,Torino,1218556.0,Kian Fitz-Jim,9804.0,C,100.0,squad
+6005,C,Ilkhan,Torino,1301633.0,Emirhan Ilkhan,9804.0,C,100.0,squad
+6827,C,Njie,Torino,1607014.0,Alieu Njie,9804.0,C,100.0,squad
+6024,C,Sulemana I.,Atalanta,1396375.0,Ibrahim Sulemana,8524.0,C,112.0,squad
+6895,C,Dominguez B.,Sassuolo,1316088.0,Benja Domínguez,7943.0,A,98.0,squad
+1871,C,Deiola,Cagliari,449283.0,Alessandro Deiola,8529.0,C,100.0,squad
+4947,C,Brescianini,Fiorentina,950596.0,Marco Brescianini,8535.0,C,100.0,squad
+6241,C,Gelli F.,Frosinone,618698.0,Francesco Gelli,9891.0,C,112.0,squad
+6506,C,Fini ,Frosinone,1445163.0,Seydou Fini,10233.0,C,92.0,search
+4970,C,Messias,Genoa,1003368.0,Junior Messias,10233.0,C,100.0,squad
+6503,C,Stankovic A.,Inter,1410437.0,Aleksandar Stankovic,8636.0,C,112.0,squad
+5813,C,Miretti,Juventus,1280080.0,Fabio Miretti,9885.0,C,100.0,squad
+7477,C,Colombo L.,Monza,1415623.0,Leonardo Colombo,6504.0,C,112.0,squad
+5131,C,Gilmour,Napoli,942549.0,Billy Gilmour,9875.0,C,100.0,squad
+7209,C,Sorensen O.,Parma,1097009.0,,,C,999.0,override
+7536,C,Diallo O.,Parma,1684415.0,Ousmane Diallo,10167.0,A,98.0,squad
+7183,C,Aboukhlal,Torino,846761.0,Zakaria Aboukhlal,9804.0,C,100.0,squad
+7208,C,Miller L.,Udinese,1399969.0,Lennon Miller,8600.0,C,112.0,squad
+5872,C,Helgason,Venezia,939593.0,Thórir Helgason,7881.0,C,100.0,squad
+6618,C,Cissè A.,Milan,1445650.0,Alphadjo Cissè,8564.0,C,112.0,squad
+6225,C,El Azzouzi O.,Bologna,1283469.0,Oussama El Azzouzi,9857.0,C,112.0,squad
+6815,C,Fadera,Como,1159233.0,Alieu Fadera,10171.0,A,86.0,squad
+6903,C,Hasa,Frosinone,1402924.0,Luis Hasa,9875.0,C,92.0,search
+6917,C,Masini,Frosinone,1189223.0,Patrizio Masini,9891.0,C,100.0,squad
+6980,C,Venturino,Genoa,1707510.0,Lorenzo Venturino,10233.0,A,86.0,squad
+5457,C,Maleh,Lecce,789243.0,Youssef Maleh,9888.0,C,100.0,squad
+5295,C,Musah,Milan,1137272.0,Yunus Musah,8564.0,C,100.0,squad
+5880,C,Ciurria,Monza,480021.0,Patrick Ciurria,6504.0,C,100.0,squad
+7138,C,Ordonez C.,Parma,1393542.0,Christian Ordóñez,10167.0,C,112.0,squad
+6219,C,Boloca,Sassuolo,850055.0,Daniel Boloca,7943.0,C,100.0,squad
+6246,C,Lipani,Sassuolo,1369279.0,Luca Lipani,7943.0,C,100.0,squad
+7418,C,Chakvetadze,Udinese,837847.0,Giorgi Chakvetadze,8600.0,C,100.0,squad
+526,C,Duncan,Venezia,317156.0,Alfred Duncan,7881.0,C,100.0,squad
+7165,C,Liteta,Cagliari,1807301.0,Joseph Liteta,8529.0,C,100.0,squad
+7357,C,Lahdo,Como,1615459.0,Adrian Lahdo,10171.0,A,86.0,squad
+7456,C,El Azzouzi A.,Frosinone,1285119.0,Anouar El Azzouzi,9891.0,C,112.0,squad
+5725,C,Kone B.,Frosinone,908328.0,Benjamin Lhassine Kone,9891.0,C,112.0,squad
+6191,C,Belahyane,Lazio,1388071.0,Reda Belahyane,8543.0,C,100.0,squad
+7345,C,Przyborek,Lazio,1435833.0,Adrian Przyborek,8543.0,C,100.0,squad
+7248,C,Gorter,Lecce,1414124.0,Olaf Gorter,9888.0,C,100.0,squad
+6410,C,Kaba,Lecce,1299869.0,Mohamed Kaba,9888.0,C,100.0,squad
+7319,C,Fofana Sa.,Lecce,,,,,,
+7276,C,Cremaschi,Parma,1354177.0,Benjamín Cremaschi,10167.0,C,100.0,squad
+7157,C,Iannoni,Sassuolo,1189692.0,Edoardo Iannoni,7943.0,C,100.0,squad
+5007,C,Ilic,Torino,1036182.0,Ivan Ilic,9804.0,C,100.0,squad
+6889,C,Anjorin,Torino,983199.0,Tino Anjorin,9804.0,C,100.0,squad
+7392,C,Camara A.,Udinese,1721395.0,Abdoulaye Camara,8600.0,C,112.0,squad
+6212,C,Zarraga,Udinese,1106916.0,Oier Zarraga,8600.0,C,100.0,squad
+7481,C,Dagasso,Venezia,1592168.0,Matteo Dagasso,7881.0,C,100.0,squad
+6592,C,Forson O.,Monza,1190023.0,Omari Forson,6504.0,C,112.0,squad
+2764,A,Martinez L.,Inter,690230.0,Lautaro Martínez,8636.0,A,112.0,squad
+5585,A,Malen,Roma,660301.0,Donyell Malen,8686.0,A,100.0,squad
+4871,A,Thuram,Inter,621562.0,Marcus Thuram,8636.0,A,100.0,squad
+6052,A,Hojlund,Napoli,1199272.0,,,A,999.0,override
+6397,A,Ramos G.,Milan,940087.0,Gonçalo Ramos,8564.0,A,112.0,squad
+5951,A,Kolo Muani,Juventus,823825.0,Randal Kolo Muani,9885.0,A,100.0,squad
+2097,A,Kean,Fiorentina,747926.0,Moise Kean,8535.0,A,100.0,squad
+6434,A,Yildiz,Juventus,1412132.0,Kenan Yildiz,9885.0,C,86.0,squad
+7017,A,Douvikas,Como,873270.0,Anastasios Douvikas,10171.0,A,100.0,squad
+2137,A,Scamacca,Atalanta,721089.0,Gianluca Scamacca,8524.0,A,100.0,squad
+5637,A,Davis K.,Udinese,724368.0,Keinan Davis,8600.0,A,112.0,squad
+6435,A,Krstovic,Atalanta,833638.0,Nikola Krstovic,8524.0,A,100.0,squad
+4510,A,Leao,Milan,848844.0,Rafael Leão,8564.0,A,100.0,squad
+531,A,Berardi,Sassuolo,364520.0,Domenico Berardi,7943.0,A,100.0,squad
+5995,A,De Ketelaere,Atalanta,1095432.0,Charles De Ketelaere,8524.0,C,86.0,squad
+6675,A,Dovbyk,Bologna,655696.0,Artem Dovbyk,9857.0,A,100.0,squad
+7071,A,Esposito F.P.,Inter,1367618.0,,,A,999.0,override
+7023,A,Pellegrino M.,Fiorentina,1224237.0,Mateo Pellegrino,8535.0,A,112.0,squad
+6060,A,Laurientè,Sassuolo,935769.0,Armand Laurienté,7943.0,A,100.0,squad
+2061,A,Simeone,Torino,469615.0,Giovanni Simeone,9804.0,A,100.0,squad
+7351,A,Santos A.,Napoli,1355552.0,Alisson Santos,9875.0,C,98.0,squad
+309,A,Dybala,Roma,325916.0,Paulo Dybala,8686.0,A,100.0,squad
+6572,A,Castro S.,Roma,1282008.0,Santiago Castro,8686.0,A,112.0,squad
+4371,A,Raspadori,Atalanta,951743.0,Giacomo Raspadori,8524.0,C,86.0,squad
+4463,A,Esposito Se.,Cagliari,,,,,,
+4728,A,Nkunku,Milan,704523.0,Christopher Nkunku,8564.0,A,100.0,squad
+2038,A,Pinamonti,Sassuolo,750030.0,Andrea Pinamonti,7943.0,A,100.0,squad
+7547,A,Kevin Carlos,Cagliari,1166344.0,Kevin Carlos,8529.0,A,108.0,squad
+5734,A,Soulè,Roma,1280082.0,Matias Soulé,8686.0,C,86.0,squad
+7484,A,Adams A.,Venezia,958640.0,Akor Adams,7881.0,A,112.0,squad
+6967,A,Diao,Como,1434889.0,Assane Diao,10171.0,A,100.0,squad
+4923,A,Colombo,Genoa,1050163.0,Lorenzo Colombo,10233.0,A,100.0,squad
+6229,A,Tourè E.,Parma,1054114.0,El Bilal Touré,10167.0,A,112.0,squad
+5672,A,Dia,Lazio,972120.0,Boulaye Dia,8543.0,A,100.0,squad
+7313,A,Ratkov,Lazio,1302821.0,Petar Ratkov,8543.0,A,100.0,squad
+7347,A,Bowie,Sassuolo,982617.0,Kieron Bowie,7943.0,A,100.0,squad
+7554,A,Romero D.,Parma,1233748.0,David Romero,10167.0,A,112.0,squad
+6530,A,Ghedjemis,Frosinone,1523327.0,Farès Ghedjemis,9891.0,A,100.0,squad
+5544,A,David,Juventus,939569.0,Jonathan David,9885.0,A,100.0,squad
+5029,A,Geubbels,Lecce,883824.0,Willem Geubbels,9888.0,A,100.0,squad
+2155,A,Cutrone,Monza,639671.0,Patrick Cutrone,6504.0,A,100.0,squad
+6646,A,Adams C.,Torino,599353.0,Ché Adams,9804.0,A,112.0,squad
+6643,A,Dallinga,Bologna,885085.0,Thijs Dallinga,8722.0,A,92.0,search
+4359,A,Piccoli,Bologna,1017401.0,Roberto Piccoli,9857.0,A,100.0,squad
+6164,A,Vitinha O.,Genoa,1215057.0,Vítinha,10233.0,A,114.0,squad
+6904,A,Yeboah J.,Venezia,845368.0,John Yeboah,7881.0,A,112.0,squad
+7449,A,Rrahmani Al.,Venezia,,,,,,
+5436,A,Raimondo,Frosinone,1256534.0,Antonio Raimondo,9891.0,A,100.0,squad
+6669,A,Bonny,Inter,1199383.0,Ange-Yoan Bonny,8636.0,A,100.0,squad
+7252,A,Stulic,Lecce,1178314.0,Nikola Stulic,9888.0,A,100.0,squad
+608,A,Zapata D.,Torino,116555.0,Duván Zapata,9804.0,A,112.0,squad
+5918,A,Sulemana K.,Atalanta,1130691.0,Kamaldeen Sulemana,8524.0,C,98.0,squad
+6598,A,Mutandwa,Cagliari,1498718.0,Kingstone Mutandwa,8529.0,A,100.0,squad
+2832,A,Boga,Juventus,643229.0,Jérémie Boga,9885.0,A,100.0,squad
+6556,A,Noslin,Lazio,1282285.0,Tijjani Noslin,8543.0,A,100.0,squad
+7008,A,Gimenez,Milan,954092.0,Santiago Giménez,8564.0,A,100.0,squad
+6831,A,Neres,Napoli,793066.0,David Neres,9875.0,C,86.0,squad
+4896,A,Maldini,Cagliari,1072054.0,Daniel Maldini,8529.0,A,100.0,squad
+6519,A,Camarda,Milan,1554575.0,Francesco Camarda,8564.0,A,100.0,squad
+5882,A,Mota,Monza,737339.0,Dany Mota,6504.0,A,100.0,squad
+7213,A,Frigan,Parma,1190371.0,Matija Frigan,10167.0,A,100.0,squad
+4387,A,Adorante,Venezia,1024432.0,Andrea Adorante,7881.0,A,100.0,squad
+2012,A,Milik,Juventus,277460.0,Arkadiusz Milik,9885.0,A,100.0,squad
+6243,A,Borrelli,Cagliari,1030646.0,Gennaro Borrelli,8529.0,A,100.0,squad
+7374,A,Mendy P.,Cagliari,1902196.0,Paul Mendy,8529.0,A,112.0,squad
+313,A,Morata,Como,213501.0,Álvaro Morata,10171.0,A,100.0,squad
+6204,A,Kvernadze,Frosinone,1342748.0,Giorgi Kvernadze,9891.0,A,100.0,squad
+7453,A,Havel,Genoa,1231904.0,Elias Havel,10233.0,A,100.0,squad
+7162,A,Giovane,Napoli,1355574.0,Giovane Nascimento,9875.0,A,86.0,squad
+7349,A,Kulenovic,Torino,823113.0,Sandro Kulenovic,9804.0,A,100.0,squad
+7272,A,Gueye,Udinese,1532261.0,Idrissa Gueye,8600.0,A,100.0,squad
+7546,A,Robinson J.,Monza,1453338.0,Jay Robinson,6504.0,C,98.0,squad
+7128,A,Kuhn,Como,888745.0,Nicolas-Gerrit Kühn,10171.0,A,100.0,squad
+6822,A,Ekhator,Juventus,1669628.0,Jeff Ekhator,9885.0,A,100.0,squad
+7001,A,N'Dri,Lecce,1027594.0,Konan N’Dri,9888.0,A,96.0,squad
+7523,A,Varela G.,Monza,1585676.0,Gustavo Varela,6504.0,A,112.0,squad
+7120,A,Lang,Napoli,837341.0,Noa Lang,9875.0,A,100.0,squad
+6215,A,Lucca,Napoli,1212630.0,Lorenzo Lucca,9875.0,A,100.0,squad
+7342,A,Elphege,Parma,1460253.0,Nesta Elphege,10167.0,A,100.0,squad
+383,A,Petagna,Monza,413160.0,Andrea Petagna,6504.0,A,107.0,search
+7249,A,Buksa,Udinese,557396.0,Adam Buksa,8600.0,A,100.0,squad
+7338,A,Albarracin,Cagliari,1473706.0,Agustín Albarracín,8529.0,C,86.0,squad
+7317,A,Trepy,Cagliari,1861022.0,Yael Trepy,8529.0,A,100.0,squad
+7027,A,Azon,Como,1203946.0,Iván Azon,10171.0,A,100.0,squad
+6981,A,Vaz,Roma,1705134.0,Robinio Vaz,8686.0,A,100.0,squad
+7158,A,Moro L.,Sassuolo,1022843.0,Luca Moro,7943.0,A,112.0,squad
+7161,A,Bayo V.,Udinese,644738.0,Vakoun Issouf Bayo,8600.0,A,112.0,squad
+7408,A,Lisman,Venezia,1529483.0,Kornel Lisman,7881.0,A,100.0,squad
+7482,A,Lauberbach,Venezia,866165.0,Lion Lauberbach,7881.0,A,100.0,squad
+7561,A,Lontani,Parma,1843609.0,Simone Lontani,10167.0,A,100.0,squad
