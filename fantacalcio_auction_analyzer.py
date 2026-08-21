@@ -781,37 +781,51 @@ def effective_position_budgets(you_own_unique_d: bool, unique_d_available: bool)
 
 def flexible_attack_reserve(
     planned_a: int,
-    opponent_wallets: list[int],
+    opponent_wallets: list,
     enabled: bool,
     enough_data: bool,
 ) -> tuple[int, int, str]:
     """
     If the room cannot contest a 150 A1, release some of the 323 lock.
-    Never below attack_reserve_floor, never more than flexible_release_cap.
-    Pressure never RAISES the cap.
+
+    opponent_wallets is the 7 rivals only (not you). Each item is a wallet
+    int, or (name, wallet). The richest of those 7 is the price-setter;
+    the other 6 cannot outbid him by themselves. You are never counted.
     """
     planned = int(planned_a)
     if not enabled:
         return planned, 0, "Flexible reserve off. Full attack lock."
-    if not enough_data or len(opponent_wallets) < 2:
+
+    pairs: list[tuple[str, int]] = []
+    for item in opponent_wallets or []:
+        if isinstance(item, (tuple, list)) and len(item) == 2:
+            pairs.append((str(item[0]), int(item[1])))
+        else:
+            pairs.append(("", int(item)))
+    if not enough_data or len(pairs) < 2:
         return planned, 0, "Not enough logged sales yet to trust opponent money. Full attack lock."
 
-    wallets = sorted((int(w) for w in opponent_wallets), reverse=True)
-    richest = wallets[0]
-    second = wallets[1]
-    rich_n = sum(1 for w in wallets if w >= SETTINGS["rich_attack_wallet"])
+    pairs.sort(key=lambda x: x[1], reverse=True)
+    richest_name, richest = pairs[0]
+    second_name, second = pairs[1]
+    others = len(pairs) - 1
+    rich_n = sum(1 for _, w in pairs if w >= SETTINGS["rich_attack_wallet"])
     whale = SETTINGS["whale_attack_wallet"]
     floor = SETTINGS["attack_reserve_floor"]
     cap = SETTINGS["flexible_release_cap"]
+    who = f"{richest_name} " if richest_name else ""
+    second_who = f"{second_name} " if second_name else ""
 
     if richest >= whale or rich_n >= 2:
         return planned, 0, (
-            f"Room can still contest A1 (richest wallet {richest}, "
-            f"{rich_n} rival(s) at {SETTINGS['rich_attack_wallet']}+). Keep {planned}."
+            f"Richest rival {who}can bring {richest} into attack. "
+            f"{others} other opponents besides them (you are not counted). "
+            f"{rich_n} rival(s) at {SETTINGS['rich_attack_wallet']}+. Keep {planned}."
         )
     if rich_n == 1 and second >= 100:
         return planned, 0, (
-            f"One whale ({richest}) plus underbidder {second}. Keep {planned}."
+            f"Richest rival {who}at {richest}, then {second_who}at {second}. "
+            f"{others} other opponents besides the leader. Keep {planned}."
         )
 
     target = max(floor, min(planned, second + 180))
@@ -821,7 +835,8 @@ def flexible_attack_reserve(
         return planned, 0, f"Room looks poor but floor holds at {planned}."
     return reserve, released, (
         f"A reserve {planned} -> {reserve} (+{released} live now). "
-        f"Richest rival attack wallet {richest}, second {second}."
+        f"Richest rival {who}at {richest}, then {second_who}at {second}. "
+        f"{others} other opponents besides them (you are not counted)."
     )
 
 

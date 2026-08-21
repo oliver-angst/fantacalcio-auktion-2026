@@ -209,6 +209,21 @@ def roster_label(counts: dict[str, int]) -> str:
     return " | ".join(f"{r} {counts.get(r, 0)}/{ROSTER[r]}" for r in ROLES)
 
 
+def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
+    for r in ROLES:
+        spent = book["spent"][r]
+        line = f"**{ROLE_NAMES[r]}** · {book['counts'][r]}/{ROSTER[r]} · spent {spent}"
+        if budgets is not None:
+            var = spent - budgets[r]
+            line += f" / {budgets[r]} ({'+' if var > 0 else ''}{var})"
+        st.markdown(line)
+        rows = [p for p in book["squad"] if p.get("role") == r]
+        if rows:
+            st.table(pd.DataFrame(rows)[["nome", "squadra", "price"]])
+        else:
+            st.caption("Empty")
+
+
 def main() -> None:
     st.set_page_config(page_title="Fantacalcio live board", layout="wide")
     if "auction" not in st.session_state:
@@ -307,7 +322,7 @@ def main() -> None:
     unique_left = unique_d_still_available(catalog, purchases)
     budgets = effective_position_budgets(mine["owns_unique_d"], unique_left)
     opp_wallets = [
-        attack_wallet(books[n]["credits"], books[n]["counts"])
+        (n, attack_wallet(books[n]["credits"], books[n]["counts"]))
         for n in state["managers"]
         if n != me_name
     ]
@@ -486,21 +501,13 @@ def main() -> None:
                     st.rerun()
 
     with st.expander("My squad", expanded=False):
-        for r in ROLES:
-            spent = mine["spent"][r]
-            budget = budgets[r]
-            var = spent - budget
-            st.markdown(
-                f"**{ROLE_NAMES[r]}** · {mine['counts'][r]}/{ROSTER[r]} · "
-                f"spent {spent} / {budget} ({'+' if var > 0 else ''}{var})"
-            )
-            rows = [p for p in mine["squad"] if p.get("role") == r]
-            if rows:
-                st.table(pd.DataFrame(rows)[["nome", "squadra", "price"]])
-            else:
-                st.caption("Empty")
+        render_squad(mine, budgets)
 
-    with st.expander("Opponents", expanded=True):
+    with st.expander("Room", expanded=True):
+        st.caption(
+            "You plus 7 opponents. Highest A-wallet among the 7 is the price-setter; "
+            "the other 6 cannot outbid that person by themselves. You are not counted as an opponent."
+        )
         rows = []
         for name in state["managers"]:
             b = books[name]
@@ -517,7 +524,16 @@ def main() -> None:
                 }
             )
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-        st.caption("A wallet = credits left after filling remaining P/D/C at 1. That is the most they can bring into attack.")
+        st.caption("A wallet = credits left after filling remaining P/D/C at 1.")
+        for name in state["managers"]:
+            if name == me_name:
+                continue
+            b = books[name]
+            with st.expander(
+                f"{name} · {b['credits']} left · {roster_label(b['counts'])}",
+                expanded=False,
+            ):
+                render_squad(b)
 
     with st.expander("Sale log", expanded=False):
         if purchases:
