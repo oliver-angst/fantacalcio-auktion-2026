@@ -456,6 +456,127 @@ def injury_price_multiplier(extra: str) -> float:
     return 1.0
 
 
+EMPTY_SLOT_OUTLOOK = {
+    "exp": 5.70,
+    "std": 0.95,
+    "floor": 4.55,
+    "ceiling": 6.80,
+    "label": "empty",
+}
+
+
+def player_outlook(row: pd.Series | None) -> dict:
+    """
+    Expected Fantacalcio media (vote proxy + bonus/malus per game) and
+    match-to-match spread: boom = hot game, bust = off game.
+    """
+    if row is None:
+        return dict(EMPTY_SLOT_OUTLOOK)
+
+    matches = _num(row.get("matches"))
+    extra = str(row.get("Extra_Info") or "")
+    blob = extra.lower()
+    inj = injury_price_multiplier(extra)
+    role = str(row.get("R") or "")
+
+    bonus_pg = (_num(row.get("Fanta_Bonus")) / matches) if matches > 0 else 0.0
+    rating = row.get("rating")
+    vote = float(rating) if pd.notna(rating) else 6.05
+    exp = vote + bonus_pg
+    if inj <= 0.45:
+        exp *= 0.92
+
+    if matches <= 0:
+        vote_std = 0.70
+    else:
+        vote_std = min(0.85, max(0.28, 0.38 * math.sqrt(18.0 / max(matches, 6.0))))
+
+    g = _num(row.get("goals"))
+    a = _num(row.get("assists"))
+    y = _num(row.get("yellow_cards"))
+    red = _num(row.get("red_cards"))
+    if matches > 0:
+        g_r, a_r, y_r, red_r = g / matches, a / matches, y / matches, red / matches
+    else:
+        g_r = a_r = y_r = red_r = 0.0
+    bonus_var = 9.0 * g_r + a_r + 0.25 * y_r + red_r
+    if role == "P" and matches > 0:
+        cs = _num(row.get("clean_sheets"))
+        ga = _num(row.get("goals_conceded"))
+        ps = _num(row.get("penalties_saved"))
+        bonus_var = 4.0 * (cs / matches) + (ga / matches) + 9.0 * (ps / matches) + 0.25 * y_r
+    unique = bool(row.get("Unique_Bonus")) if pd.notna(row.get("Unique_Bonus")) else False
+    bonus_std = math.sqrt(max(bonus_var, 0.05))
+    if unique:
+        bonus_std *= 1.25
+
+    std = math.sqrt(vote_std ** 2 + bonus_std ** 2)
+    if inj <= 0.45:
+        std += 0.55
+    elif inj < 1.0:
+        std += 0.22
+    band = league_band(row.get("league"), row.get("league_id"))
+    new_sa = bool(row.get("new_to_serie_a")) if pd.notna(row.get("new_to_serie_a")) else False
+    if band in ("top", "mid", "lower") and new_sa:
+        std += 0.12
+    if "exit:" in blob:
+        std += 0.20
+
+    std_up = std * (1.15 if role in ("A", "C") or unique else 1.0)
+    std_down = std * (1.12 if ("exit:" in blob or inj < 1.0) else 1.0)
+    floor = max(3.5, exp - 1.65 * std_down)
+    ceiling = min(12.0, exp + 1.65 * std_up)
+    if std >= 1.40:
+        label = "boom/bust"
+    elif std >= 0.75:
+        label = "swingy"
+    else:
+        label = "steady"
+    return {
+        "exp": round(exp, 2),
+        "std": round(std, 2),
+        "floor": round(floor, 2),
+        "ceiling": round(ceiling, 2),
+        "label": label,
+    }
+
+
+def squad_outlook(player_outlooks: list[dict], roster_counts: dict[str, int]) -> dict:
+    """Owned-player media plus a full-roster projection that fills empty slots at 5.70."""
+    owned = [dict(o) for o in player_outlooks]
+    empty_n = sum(
+        max(0, SETTINGS["roster"][role] - roster_counts.get(role, 0))
+        for role in SETTINGS["roster"]
+    )
+
+    def _agg(items: list[dict]) -> tuple[float, float, float, float]:
+        n = max(1, len(items))
+        exp = sum(o["exp"] for o in items) / n
+        combined = math.sqrt(sum(o["std"] ** 2 for o in items) / n)
+        boom = sum(o["ceiling"] for o in items) / n
+        bust = sum(o["floor"] for o in items) / n
+        return round(exp, 2), round(combined, 2), round(bust, 2), round(boom, 2)
+
+    if owned:
+        exp, std, floor, ceiling = _agg(owned)
+    else:
+        exp, std, floor, ceiling = 5.70, 0.95, 4.55, 6.80
+    full_items = owned + [dict(EMPTY_SLOT_OUTLOOK) for _ in range(empty_n)]
+    full_exp, full_std, full_floor, full_ceiling = _agg(full_items)
+    return {
+        "exp": exp,
+        "std": std,
+        "floor": floor,
+        "ceiling": ceiling,
+        "full_exp": full_exp,
+        "full_std": full_std,
+        "full_floor": full_floor,
+        "full_ceiling": full_ceiling,
+        "n_owned": len(owned),
+        "n_empty": empty_n,
+    }
+
+
 def scout_note(row: pd.Series) -> str:
     extra = str(row.get("Extra_Info") or "")
     blob = extra.lower()

@@ -28,7 +28,9 @@ from fantacalcio_auction_analyzer import (
     live_max_bid,
     max_theoretical_bid,
     minimum_cost_to_finish,
+    player_outlook,
     role_leftover_max,
+    squad_outlook,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -117,6 +119,7 @@ def manager_books(purchases: list[dict], managers: list[str], catalog: pd.DataFr
         counts = {r: 0 for r in ROLES}
         spent = {r: 0 for r in ROLES}
         squad = []
+        outlooks = []
         total = 0
         owns_unique_d = False
         for rec in purchases:
@@ -131,11 +134,23 @@ def manager_books(purchases: list[dict], managers: list[str], catalog: pd.DataFr
             total += price
             pid = rec.get("id")
             unique = False
-            if by_id is not None and pid in by_id.index:
+            ol = player_outlook(None)
+            try:
+                pid = int(pid)
+            except (TypeError, ValueError):
+                pid = None
+            if by_id is not None and pid is not None and pid in by_id.index:
                 unique = bool(by_id.loc[pid, "Unique_Bonus"]) if "Unique_Bonus" in by_id.columns else False
+                hit = by_id.loc[pid]
+                if isinstance(hit, pd.DataFrame):
+                    hit = hit.iloc[0]
+                ol = player_outlook(hit)
             if role == "D" and unique:
                 owns_unique_d = True
+            rec = dict(rec)
+            rec.update(ol)
             squad.append(rec)
+            outlooks.append(ol)
         books[name] = {
             "counts": counts,
             "spent": spent,
@@ -143,6 +158,7 @@ def manager_books(purchases: list[dict], managers: list[str], catalog: pd.DataFr
             "total": total,
             "squad": squad,
             "owns_unique_d": owns_unique_d,
+            "rating": squad_outlook(outlooks, counts),
         }
     return books
 
@@ -210,6 +226,16 @@ def roster_label(counts: dict[str, int]) -> str:
 
 
 def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
+    rating = book.get("rating") or {}
+    if rating:
+        st.markdown(
+            f"**Bought exp {rating['exp']}** (n={rating['n_owned']}) · boom {rating['ceiling']} · "
+            f"bust {rating['floor']} · combined ±{rating['std']}  \n"
+            f"<span style='opacity:0.7'>Full 25 projected {rating['full_exp']} "
+            f"(boom {rating['full_ceiling']} / bust {rating['full_floor']}, empty slots at 5.70). "
+            f"Boom/bust = hot vs off game. Combined ± is RMS match swing.</span>",
+            unsafe_allow_html=True,
+        )
     for r in ROLES:
         spent = book["spent"][r]
         line = f"**{ROLE_NAMES[r]}** · {book['counts'][r]}/{ROSTER[r]} · spent {spent}"
@@ -219,7 +245,24 @@ def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
         st.markdown(line)
         rows = [p for p in book["squad"] if p.get("role") == r]
         if rows:
-            st.table(pd.DataFrame(rows)[["nome", "squadra", "price"]])
+            view = pd.DataFrame(rows)
+            keep = [c for c in ("nome", "squadra", "price", "exp", "std", "ceiling", "floor", "label") if c in view.columns]
+            st.dataframe(
+                view[keep].rename(
+                    columns={
+                        "nome": "Player",
+                        "squadra": "Club",
+                        "price": "Paid",
+                        "exp": "Exp",
+                        "std": "±",
+                        "ceiling": "Boom",
+                        "floor": "Bust",
+                        "label": "Var",
+                    }
+                ),
+                hide_index=True,
+                use_container_width=True,
+            )
         else:
             st.caption("Empty")
 
@@ -374,54 +417,64 @@ def main() -> None:
             table = available[available["R"] == state["current_role"]]
         table = table.sort_values(["R", "Role_Rank"])
 
-        def option_label(row: pd.Series) -> str:
-            flag = " UNIQUE" if bool(row.get("Unique_Bonus")) else ""
-            return (
-                f"{row['Nome']} · {row['Squadra']} · {row['R']}{flag} · "
-                f"tgt {int(row['Target_Price'])} max {int(row['Hard_Max'])}"
-            )
-
-        options = ["—"] + [option_label(r) for _, r in table.head(80).iterrows()]
-        id_by_label = {"—": None}
-        for _, r in table.head(80).iterrows():
-            id_by_label[option_label(r)] = int(r["Id"])
-
-        pick = st.selectbox("On the clock", options)
-        picked_id = id_by_label.get(pick)
-
-        show = table.head(40).copy()
-        lives = []
-        for _, r in show.iterrows():
-            lives.append(
+        show = table.head(40).copy().reset_index(drop=True)
+        if len(show):
+            show["Live"] = [
                 live_for_row(r, mine["credits"], mine["counts"], mine["spent"], attack_res, budgets)
-            )
-        show["Live"] = lives
-        st.dataframe(
-            show[
-                [
-                    "Role_Rank", "Nome", "Squadra", "R", "Tier",
-                    "FVMp_500", "Target_Price", "Hard_Max", "Live",
-                    "Fanta_Bonus", "Scout_Note",
-                ]
-            ].rename(
-                columns={
-                    "Role_Rank": "Rk",
-                    "FVMp_500": "FVMp",
-                    "Target_Price": "Tgt",
-                    "Hard_Max": "Max",
-                    "Fanta_Bonus": "Bonus",
-                    "Scout_Note": "Note",
-                }
-            ),
+                for _, r in show.iterrows()
+            ]
+            outlooks = [player_outlook(r) for _, r in show.iterrows()]
+            show["Exp"] = [o["exp"] for o in outlooks]
+            show["±"] = [o["std"] for o in outlooks]
+            show["Boom"] = [o["ceiling"] for o in outlooks]
+            show["Bust"] = [o["floor"] for o in outlooks]
+        else:
+            show["Live"] = []
+            show["Exp"] = []
+            show["±"] = []
+            show["Boom"] = []
+            show["Bust"] = []
+
+        display = show[
+            [
+                "Role_Rank", "Nome", "Squadra", "R", "Tier",
+                "FVMp_500", "Target_Price", "Hard_Max", "Live",
+                "Exp", "±", "Boom", "Bust",
+                "Fanta_Bonus", "Scout_Note",
+            ]
+        ].rename(
+            columns={
+                "Role_Rank": "Rk",
+                "FVMp_500": "FVMp",
+                "Target_Price": "Tgt",
+                "Hard_Max": "Max",
+                "Fanta_Bonus": "Bonus",
+                "Scout_Note": "Note",
+            }
+        )
+        st.caption("Click a row to put him on the clock. Search above if he is not in this list.")
+        event = st.dataframe(
+            display,
             hide_index=True,
             use_container_width=True,
             height=420,
+            on_select="rerun",
+            selection_mode="single-row",
+            key=f"clock_table_{state['current_role']}_{query.strip().lower()}",
         )
+        sel_rows = list(getattr(getattr(event, "selection", None), "rows", []) or [])
+        if sel_rows and len(show):
+            st.session_state.picked_id = int(show.iloc[int(sel_rows[0])]["Id"])
+
+        picked_id = st.session_state.get("picked_id")
+        if picked_id is not None and int(picked_id) not in set(available["Id"].astype(int)):
+            picked_id = None
+            st.session_state.picked_id = None
 
     with left:
         if picked_id is None:
             st.subheader("Pick a player")
-            st.write("Search or choose someone on the clock.")
+            st.write("Click a player in the list, or search if he is not in the top 40.")
         else:
             row = catalog.loc[catalog["Id"] == picked_id].iloc[0]
             role = str(row["R"])
@@ -442,6 +495,10 @@ def main() -> None:
                 f"<div style='font-size:72px;font-weight:700;line-height:1;color:{tone_color(live_tone)}'>{live}</div>"
                 "<div style='opacity:0.7;margin-bottom:8px'>LIVE MAX</div>",
                 unsafe_allow_html=True,
+            )
+            ol = player_outlook(row)
+            st.markdown(
+                f"**Exp {ol['exp']}** · boom {ol['ceiling']} · bust {ol['floor']} · ±{ol['std']} ({ol['label']})"
             )
             m1, m2, m3 = st.columns(3)
             m1.metric("Target", target)
@@ -500,7 +557,11 @@ def main() -> None:
                     save_state(state)
                     st.rerun()
 
-    with st.expander("My squad", expanded=False):
+    with st.expander(
+        f"My squad · exp {mine['rating']['exp']} · boom {mine['rating']['ceiling']} · "
+        f"bust {mine['rating']['floor']} · ±{mine['rating']['std']}",
+        expanded=False,
+    ):
         render_squad(mine, budgets)
 
     with st.expander("Room", expanded=True):
@@ -521,6 +582,10 @@ def main() -> None:
                     "A": f"{b['counts']['A']}/{ROSTER['A']}",
                     "Max bid now": max_theoretical_bid(b["credits"], b["counts"]),
                     "A wallet": attack_wallet(b["credits"], b["counts"]),
+                    "Exp": b["rating"]["exp"],
+                    "±": b["rating"]["std"],
+                    "Boom": b["rating"]["ceiling"],
+                    "Bust": b["rating"]["floor"],
                 }
             )
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
@@ -530,7 +595,7 @@ def main() -> None:
                 continue
             b = books[name]
             with st.expander(
-                f"{name} · {b['credits']} left · {roster_label(b['counts'])}",
+                f"{name} · exp {b['rating']['exp']} · {b['credits']} left · {roster_label(b['counts'])}",
                 expanded=False,
             ):
                 render_squad(b)
