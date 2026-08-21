@@ -13,3 +13,6 @@ Thumbs.db
 
 # FotMob raw cache is large and not needed to run the board
 data/fotmob_cache/
+
+# Live auction night backups
+data/auction_snapshots/

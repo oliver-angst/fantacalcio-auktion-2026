@@ -44,6 +44,7 @@ Outputs:
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from pathlib import Path
 import math
 import re
@@ -143,8 +144,18 @@ SETTINGS = {
     "unique_defender_market_mult": 0.38,
     "unique_midfielder_elite_price": 58,
 
+    # Classic 3-4-3: 1 GK + 3 D + 4 C + 3 A.
+    "starting_xi": {"P": 1, "D": 3, "C": 4, "A": 3},
+    "season_games": 30,
+    "club_corr_boost": 1.15,
+    "c_star_hard_max": 50,
+    "a_star_hard_max": 120,
+
     # If the unique D is gone and you do not own him, stop starring defence.
     "cheap_d_budget": 35,
+    # If the last C-star (Hard Max >= 50) is gone and you do not own one,
+    # stop starring midfield. Do not claw back credits already spent on C.
+    "cheap_c_budget": 45,
     # Flexible A reserve: never drop below this, never release more than cap.
     "attack_reserve_floor": 260,
     "flexible_release_cap": 70,
@@ -459,16 +470,65 @@ def injury_price_multiplier(extra: str) -> float:
 EMPTY_SLOT_OUTLOOK = {
     "exp": 5.70,
     "std": 0.95,
+    "season_std": 0.40,
     "floor": 4.55,
     "ceiling": 6.80,
     "label": "empty",
 }
 
 
+def _truthy(value) -> bool:
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return False
+    try:
+        if pd.isna(value):
+            return False
+    except (TypeError, ValueError):
+        pass
+    if isinstance(value, str):
+        return value.strip().lower() in {"true", "1", "yes"}
+    return bool(value)
+
+
+def is_c_star(row: pd.Series | dict) -> bool:
+    get = row.get if hasattr(row, "get") else lambda k, d=None: row[k] if k in row else d
+    if str(get("R") or "") != "C":
+        return False
+    if _truthy(get("Unique_Bonus")):
+        return True
+    try:
+        return int(get("Hard_Max") or 0) >= SETTINGS["c_star_hard_max"]
+    except (TypeError, ValueError):
+        return False
+
+
+def is_plan_b_player(row: pd.Series) -> bool:
+    role = str(row.get("R") or "")
+    if role == "D" and _truthy(row.get("Unique_Bonus")):
+        return True
+    if is_c_star(row):
+        return True
+    if role == "A":
+        try:
+            return int(row.get("Hard_Max") or 0) >= SETTINGS["a_star_hard_max"]
+        except (TypeError, ValueError):
+            return False
+    return False
+
+
+def c_star_still_available(catalog: pd.DataFrame, gone: set) -> bool:
+    if catalog is None or catalog.empty:
+        return False
+    pool = catalog[catalog["R"].eq("C") & ~catalog["Id"].isin(gone)]
+    return any(is_c_star(r) for _, r in pool.iterrows())
+
+
 def player_outlook(row: pd.Series | None) -> dict:
     """
-    Expected Fantacalcio media (vote proxy + bonus/malus per game) and
-    match-to-match spread: boom = hot game, bust = off game.
+    Expected Fantacalcio media (vote proxy + bonus/malus per game).
+
+    std / floor / ceiling = match-to-match (hot vs off game).
+    season_std = uncertainty on the season media.
     """
     if row is None:
         return dict(EMPTY_SLOT_OUTLOOK)
@@ -505,7 +565,7 @@ def player_outlook(row: pd.Series | None) -> dict:
         ga = _num(row.get("goals_conceded"))
         ps = _num(row.get("penalties_saved"))
         bonus_var = 4.0 * (cs / matches) + (ga / matches) + 9.0 * (ps / matches) + 0.25 * y_r
-    unique = bool(row.get("Unique_Bonus")) if pd.notna(row.get("Unique_Bonus")) else False
+    unique = _truthy(row.get("Unique_Bonus"))
     bonus_std = math.sqrt(max(bonus_var, 0.05))
     if unique:
         bonus_std *= 1.25
@@ -516,16 +576,29 @@ def player_outlook(row: pd.Series | None) -> dict:
     elif inj < 1.0:
         std += 0.22
     band = league_band(row.get("league"), row.get("league_id"))
-    new_sa = bool(row.get("new_to_serie_a")) if pd.notna(row.get("new_to_serie_a")) else False
+    new_sa = _truthy(row.get("new_to_serie_a"))
     if band in ("top", "mid", "lower") and new_sa:
         std += 0.12
     if "exit:" in blob:
         std += 0.20
 
+    games = max(1.0, float(SETTINGS["season_games"]))
+    season_std = std / math.sqrt(games)
+    if inj <= 0.45:
+        season_std += 0.35
+    elif inj < 1.0:
+        season_std += 0.12
+    if new_sa:
+        season_std += 0.10
+    if "exit:" in blob:
+        season_std += 0.15
+    if matches < 12:
+        season_std += 0.12
+
     std_up = std * (1.15 if role in ("A", "C") or unique else 1.0)
     std_down = std * (1.12 if ("exit:" in blob or inj < 1.0) else 1.0)
     floor = max(3.5, exp - 1.65 * std_down)
-    ceiling = min(12.0, exp + 1.65 * std_up)
+    ceiling = min(16.0, exp + 1.65 * std_up)
     if std >= 1.40:
         label = "boom/bust"
     elif std >= 0.75:
@@ -535,45 +608,83 @@ def player_outlook(row: pd.Series | None) -> dict:
     return {
         "exp": round(exp, 2),
         "std": round(std, 2),
+        "season_std": round(season_std, 2),
         "floor": round(floor, 2),
         "ceiling": round(ceiling, 2),
         "label": label,
     }
 
 
-def squad_outlook(player_outlooks: list[dict], roster_counts: dict[str, int]) -> dict:
-    """Owned-player media plus a full-roster projection that fills empty slots at 5.70."""
-    owned = [dict(o) for o in player_outlooks]
-    empty_n = sum(
-        max(0, SETTINGS["roster"][role] - roster_counts.get(role, 0))
-        for role in SETTINGS["roster"]
-    )
+def _pick_xi(squad: list[dict]) -> list[dict]:
+    """Best 3-4-3 by Exp; empty XI slots filled at 5.70."""
+    picked: list[dict] = []
+    for role, n in SETTINGS["starting_xi"].items():
+        pool = [p for p in squad if str(p.get("role") or "") == role]
+        pool.sort(key=lambda p: float(p.get("exp") or 0), reverse=True)
+        chosen = [dict(p) for p in pool[:n]]
+        while len(chosen) < n:
+            fill = dict(EMPTY_SLOT_OUTLOOK)
+            fill["role"] = role
+            fill["squadra"] = ""
+            fill["price"] = 0
+            chosen.append(fill)
+        picked.extend(chosen)
+    return picked
 
-    def _agg(items: list[dict]) -> tuple[float, float, float, float]:
-        n = max(1, len(items))
-        exp = sum(o["exp"] for o in items) / n
-        combined = math.sqrt(sum(o["std"] ** 2 for o in items) / n)
-        boom = sum(o["ceiling"] for o in items) / n
-        bust = sum(o["floor"] for o in items) / n
-        return round(exp, 2), round(combined, 2), round(bust, 2), round(boom, 2)
+
+def _mean(items: list[dict], key: str) -> float:
+    if not items:
+        return 0.0
+    return sum(float(p.get(key) or 0) for p in items) / len(items)
+
+
+def squad_outlook(squad: list[dict], roster_counts: dict[str, int] | None = None) -> dict:
+    """
+    Primary rating is a 3-4-3 XI (1-3-4-3). Season ± is RMS of season_std
+    on that XI, boosted if two XI players share a club.
+    """
+    owned = [dict(p) for p in squad]
+    xi = _pick_xi(owned)
+    xi_exp = _mean(xi, "exp")
+    xi_boom = _mean(xi, "ceiling")
+    xi_bust = _mean(xi, "floor")
+    season_vars = [float(p.get("season_std") or 0.40) ** 2 for p in xi]
+    xi_std = math.sqrt(sum(season_vars) / max(1, len(xi)))
+    clubs = [
+        str(p.get("squadra") or "").strip().lower()
+        for p in xi
+        if str(p.get("squadra") or "").strip()
+    ]
+    if any(n >= 2 for n in Counter(clubs).values()):
+        xi_std *= SETTINGS["club_corr_boost"]
+    game_std = math.sqrt(sum(float(p.get("std") or 0.95) ** 2 for p in xi) / max(1, len(xi)))
 
     if owned:
-        exp, std, floor, ceiling = _agg(owned)
+        bought_exp = _mean(owned, "exp")
+        weights = [max(int(p.get("price") or 0), 1) for p in owned]
+        paid_exp = sum(w * float(p.get("exp") or 0) for w, p in zip(weights, owned)) / sum(weights)
     else:
-        exp, std, floor, ceiling = 5.70, 0.95, 4.55, 6.80
-    full_items = owned + [dict(EMPTY_SLOT_OUTLOOK) for _ in range(empty_n)]
-    full_exp, full_std, full_floor, full_ceiling = _agg(full_items)
+        bought_exp = 5.70
+        paid_exp = 5.70
+
+    empty_n = 0
+    if roster_counts is not None:
+        empty_n = sum(
+            max(0, SETTINGS["roster"][role] - roster_counts.get(role, 0))
+            for role in SETTINGS["roster"]
+        )
+
     return {
-        "exp": exp,
-        "std": std,
-        "floor": floor,
-        "ceiling": ceiling,
-        "full_exp": full_exp,
-        "full_std": full_std,
-        "full_floor": full_floor,
-        "full_ceiling": full_ceiling,
+        "exp": round(xi_exp, 2),
+        "std": round(xi_std, 2),
+        "floor": round(xi_bust, 2),
+        "ceiling": round(xi_boom, 2),
+        "game_std": round(game_std, 2),
+        "paid_exp": round(paid_exp, 2),
+        "bought_exp": round(bought_exp, 2),
         "n_owned": len(owned),
         "n_empty": empty_n,
+        "xi_n": len(xi),
     }
 
 
@@ -885,18 +996,32 @@ def max_theoretical_bid(credits_remaining: int, roster_counts: dict[str, int]) -
     return max(min_bid, int(credits_remaining) - others * min_bid)
 
 
-def effective_position_budgets(you_own_unique_d: bool, unique_d_available: bool) -> dict[str, int]:
+def effective_position_budgets(
+    you_own_unique_d: bool,
+    unique_d_available: bool,
+    you_own_c_star: bool = True,
+    c_star_available: bool = True,
+    spent_d: int = 0,
+    spent_c: int = 0,
+) -> dict[str, int]:
     """
-    Dimarco path uses D 65 / A 323.
-    If the unique D is gone and you do not own him, D drops to 35 and the
-    leftover moves to attack. You do not invent a second Dimarco.
+    Dimarco path uses D 65 / A 323. C-star path uses C 90.
+
+    If the unique D is gone and you do not own him, D drops toward 35 and
+    leftover moves to attack. Same for the last C-star (C toward 45).
+    Credits already spent in the role are not clawed back.
     """
     budgets = dict(SETTINGS["position_budgets"])
-    if unique_d_available or you_own_unique_d:
-        return budgets
-    extra = max(0, budgets["D"] - SETTINGS["cheap_d_budget"])
-    budgets["D"] = SETTINGS["cheap_d_budget"]
-    budgets["A"] = budgets["A"] + extra
+    if not (unique_d_available or you_own_unique_d):
+        new_d = max(SETTINGS["cheap_d_budget"], int(spent_d))
+        extra = max(0, budgets["D"] - new_d)
+        budgets["D"] = new_d
+        budgets["A"] = budgets["A"] + extra
+    if not (c_star_available or you_own_c_star):
+        new_c = max(SETTINGS["cheap_c_budget"], int(spent_c))
+        extra_c = max(0, budgets["C"] - new_c)
+        budgets["C"] = new_c
+        budgets["A"] = budgets["A"] + extra_c
     return budgets
 
 

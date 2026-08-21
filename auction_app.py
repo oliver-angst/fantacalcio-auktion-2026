@@ -10,21 +10,26 @@ data/auction_state.json so a refresh does not wipe the night.
 
 from __future__ import annotations
 
+import base64
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from fantacalcio_auction_analyzer import (
     SETTINGS,
     ROLE_NAMES,
     attack_wallet,
+    c_star_still_available,
     effective_position_budgets,
     empty_slots,
     enough_data_for_flex,
     flexible_attack_reserve,
+    is_c_star,
+    is_plan_b_player,
     live_max_bid,
     max_theoretical_bid,
     minimum_cost_to_finish,
@@ -35,6 +40,8 @@ from fantacalcio_auction_analyzer import (
 
 ROOT = Path(__file__).resolve().parent
 STATE_PATH = ROOT / "data" / "auction_state.json"
+SNAPSHOT_DIR = ROOT / "data" / "auction_snapshots"
+CHECKPOINT_EVERY = 5
 ROSTER = SETTINGS["roster"]
 STARTING = SETTINGS["starting_budget"]
 MIN_BID = SETTINGS["min_bid"]
@@ -87,6 +94,75 @@ def save_state(state: dict) -> None:
     tmp.replace(STATE_PATH)
 
 
+def state_json(state: dict) -> str:
+    return json.dumps(state, indent=2, ensure_ascii=False)
+
+
+def write_checkpoint(state: dict) -> Path | None:
+    n = len(state.get("purchases") or [])
+    if n <= 0 or n % CHECKPOINT_EVERY != 0:
+        return None
+    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    payload = state_json(state)
+    path = SNAPSHOT_DIR / f"after_{n}.json"
+    path.write_text(payload, encoding="utf-8")
+    (SNAPSHOT_DIR / "latest.json").write_text(payload, encoding="utf-8")
+    return path
+
+
+def trigger_json_download(payload: str, filename: str) -> None:
+    b64 = base64.b64encode(payload.encode("utf-8")).decode("ascii")
+    components.html(
+        f"""
+        <script>
+        const a = document.createElement('a');
+        a.href = 'data:application/json;base64,{b64}';
+        a.download = {filename!r};
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        </script>
+        """,
+        height=0,
+    )
+
+
+def render_checkpoint_banner(state: dict) -> None:
+    n = int(st.session_state.get("_checkpoint_n") or 0)
+    if n <= 0 or st.session_state.get("_checkpoint_acked") == n:
+        return
+    payload = state_json(state)
+    fname = f"auction_state_{n}.json"
+    st.warning(
+        f"Checkpoint after **{n}** sales. A copy was written locally and a download "
+        "should start. If the browser blocked it, use the button."
+    )
+    st.download_button(
+        f"Download checkpoint ({n} sales)",
+        data=payload,
+        file_name=fname,
+        mime="application/json",
+        use_container_width=True,
+        key=f"checkpoint_dl_{n}",
+    )
+    if st.button("Got it — hide this", use_container_width=True, key=f"checkpoint_ack_{n}"):
+        st.session_state._checkpoint_acked = n
+        st.rerun()
+    if st.session_state.get("_checkpoint_dl_fired") != n:
+        trigger_json_download(payload, fname)
+        st.session_state._checkpoint_dl_fired = n
+
+
+def mark_checkpoint(state: dict) -> None:
+    n = len(state.get("purchases") or [])
+    if n <= 0 or n % CHECKPOINT_EVERY != 0:
+        return
+    write_checkpoint(state)
+    st.session_state._checkpoint_n = n
+    st.session_state._checkpoint_acked = None
+    st.session_state._checkpoint_dl_fired = None
+
+
 @st.cache_data(show_spinner=False)
 def load_catalog() -> pd.DataFrame:
     for path in (ROOT / "output" / "player_analysis.csv", ROOT / "player_analysis.csv"):
@@ -122,6 +198,7 @@ def manager_books(purchases: list[dict], managers: list[str], catalog: pd.DataFr
         outlooks = []
         total = 0
         owns_unique_d = False
+        owns_c_star = False
         for rec in purchases:
             if rec.get("buyer") != name:
                 continue
@@ -135,6 +212,7 @@ def manager_books(purchases: list[dict], managers: list[str], catalog: pd.DataFr
             pid = rec.get("id")
             unique = False
             ol = player_outlook(None)
+            hit = None
             try:
                 pid = int(pid)
             except (TypeError, ValueError):
@@ -147,6 +225,8 @@ def manager_books(purchases: list[dict], managers: list[str], catalog: pd.DataFr
                 ol = player_outlook(hit)
             if role == "D" and unique:
                 owns_unique_d = True
+            if hit is not None and is_c_star(hit):
+                owns_c_star = True
             rec = dict(rec)
             rec.update(ol)
             squad.append(rec)
@@ -158,9 +238,54 @@ def manager_books(purchases: list[dict], managers: list[str], catalog: pd.DataFr
             "total": total,
             "squad": squad,
             "owns_unique_d": owns_unique_d,
-            "rating": squad_outlook(outlooks, counts),
+            "owns_c_star": owns_c_star,
+            "rating": squad_outlook(squad, counts),
         }
     return books
+
+
+def demand_line(books: dict, managers: list[str], role: str) -> str:
+    owned = [books[n]["counts"].get(role, 0) for n in managers]
+    zero = sum(1 for c in owned if c == 0)
+    one = sum(1 for c in owned if c == 1)
+    contenders = []
+    for n in managers:
+        b = books[n]
+        if empty_slots(b["counts"], role) <= 0:
+            continue
+        contenders.append((n, max_theoretical_bid(b["credits"], b["counts"])))
+    contenders.sort(key=lambda x: x[1], reverse=True)
+    bits = [
+        f"{zero} manager{'s' if zero != 1 else ''} still have 0 {role}",
+        f"{one} have 1",
+    ]
+    if contenders:
+        who, spend = contenders[0]
+        bits.append(f"richest leftover is {who} {spend}")
+    return " · ".join(bits)
+
+
+def log_sale(state: dict, row: pd.Series, buyer: str, price: int, books: dict) -> str | None:
+    role = str(row["R"])
+    buyer_book = books[buyer]
+    if empty_slots(buyer_book["counts"], role) <= 0:
+        return f"{buyer} has no {ROLE_NAMES[role]} slot left."
+    if int(price) > buyer_book["credits"]:
+        return f"{buyer} only has {buyer_book['credits']} credits."
+    state["purchases"].append(
+        {
+            "id": int(row["Id"]),
+            "nome": str(row["Nome"]),
+            "squadra": str(row["Squadra"]),
+            "role": role,
+            "buyer": buyer,
+            "price": int(price),
+            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }
+    )
+    save_state(state)
+    mark_checkpoint(state)
+    return None
 
 
 def unique_d_still_available(catalog: pd.DataFrame, purchases: list[dict]) -> bool:
@@ -229,11 +354,14 @@ def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
     rating = book.get("rating") or {}
     if rating:
         st.markdown(
-            f"**Bought exp {rating['exp']}** (n={rating['n_owned']}) · boom {rating['ceiling']} · "
-            f"bust {rating['floor']} · combined ±{rating['std']}  \n"
-            f"<span style='opacity:0.7'>Full 25 projected {rating['full_exp']} "
-            f"(boom {rating['full_ceiling']} / bust {rating['full_floor']}, empty slots at 5.70). "
-            f"Boom/bust = hot vs off game. Combined ± is RMS match swing.</span>",
+            f"**3-4-3 XI exp {rating['exp']}** · boom {rating['ceiling']} · "
+            f"bust {rating['floor']} · season ±{rating['std']}  \n"
+            f"<span style='opacity:0.7'>Paid-weighted {rating.get('paid_exp', rating['exp'])} · "
+            f"bought mean {rating.get('bought_exp', rating['exp'])} (n={rating['n_owned']}) · "
+            f"game ±{rating.get('game_std', rating['std'])}. "
+            f"XI is 1-3-4-3 by Exp; empty XI slots at 5.70. "
+            f"Season ± is roster uncertainty (same-club XI ×1.15). "
+            f"Boom/bust = hot vs off game.</span>",
             unsafe_allow_html=True,
         )
     for r in ROLES:
@@ -246,7 +374,12 @@ def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
         rows = [p for p in book["squad"] if p.get("role") == r]
         if rows:
             view = pd.DataFrame(rows)
-            keep = [c for c in ("nome", "squadra", "price", "exp", "std", "ceiling", "floor", "label") if c in view.columns]
+            keep = [
+                c for c in (
+                    "nome", "squadra", "price", "exp", "std", "season_std",
+                    "ceiling", "floor", "label",
+                ) if c in view.columns
+            ]
             st.dataframe(
                 view[keep].rename(
                     columns={
@@ -254,7 +387,8 @@ def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
                         "squadra": "Club",
                         "price": "Paid",
                         "exp": "Exp",
-                        "std": "±",
+                        "std": "Game ±",
+                        "season_std": "Season ±",
                         "ceiling": "Boom",
                         "floor": "Bust",
                         "label": "Var",
@@ -326,10 +460,14 @@ def main() -> None:
             save_state(state)
 
         st.divider()
-        st.caption("Cloud deploy does not keep sales after the app sleeps. Download after each round.")
+        st.caption(
+            f"Every sale writes data/auction_state.json. Every {CHECKPOINT_EVERY} sales "
+            "also writes data/auction_snapshots/ and tries to download a backup. "
+            "Cloud still sleeps — keep those files."
+        )
         st.download_button(
             "Download auction state",
-            data=json.dumps(state, indent=2, ensure_ascii=False),
+            data=state_json(state),
             file_name="auction_state.json",
             mime="application/json",
             use_container_width=True,
@@ -352,18 +490,46 @@ def main() -> None:
         if st.button("Undo last sale", use_container_width=True, disabled=not state["purchases"]):
             state["purchases"].pop()
             save_state(state)
+            n = len(state["purchases"])
+            if st.session_state.get("_checkpoint_n") and n < int(st.session_state["_checkpoint_n"]):
+                st.session_state._checkpoint_n = n - (n % CHECKPOINT_EVERY)
+                st.session_state._checkpoint_acked = st.session_state._checkpoint_n or None
             st.rerun()
-        if st.button("Reset auction", use_container_width=True):
-            state["purchases"] = []
-            save_state(state)
-            st.rerun()
+        if not st.session_state.get("_confirm_reset"):
+            if st.button("Reset auction", use_container_width=True):
+                st.session_state._confirm_reset = True
+                st.rerun()
+        else:
+            st.error("This wipes every logged sale.")
+            c_yes, c_no = st.columns(2)
+            if c_yes.button("Really reset", use_container_width=True):
+                state["purchases"] = []
+                save_state(state)
+                st.session_state._confirm_reset = False
+                st.session_state._checkpoint_n = 0
+                st.session_state._checkpoint_acked = None
+                st.session_state._checkpoint_dl_fired = None
+                st.rerun()
+            if c_no.button("Cancel", use_container_width=True):
+                st.session_state._confirm_reset = False
+                st.rerun()
 
     purchases = state["purchases"]
+    render_checkpoint_banner(state)
     books = manager_books(purchases, state["managers"], catalog)
     me_name = state["me"]
     mine = books[me_name]
     unique_left = unique_d_still_available(catalog, purchases)
-    budgets = effective_position_budgets(mine["owns_unique_d"], unique_left)
+    gone = sold_ids(purchases)
+    c_star_left = c_star_still_available(catalog, gone)
+    budgets = effective_position_budgets(
+        mine["owns_unique_d"],
+        unique_left,
+        mine["owns_c_star"],
+        c_star_left,
+        spent_d=mine["spent"]["D"],
+        spent_c=mine["spent"]["C"],
+    )
     opp_wallets = [
         (n, attack_wallet(books[n]["credits"], books[n]["counts"]))
         for n in state["managers"]
@@ -397,10 +563,17 @@ def main() -> None:
     c4.metric(f"{ROLE_NAMES[state['current_role']]} leftover", role_left)
     c5.metric("Min to finish", min_finish)
     st.caption(flex_note)
+    st.caption(demand_line(books, state["managers"], state["current_role"]))
     if not unique_left and not mine["owns_unique_d"]:
         st.info(
             f"Unique D is gone. Your D envelope is {budgets['D']}, attack plan {budgets['A']}. "
             "Do not invent a second Dimarco."
+        )
+    if not c_star_left and not mine["owns_c_star"]:
+        st.info(
+            f"C-star is gone (Hard Max {SETTINGS['c_star_hard_max']}+). "
+            f"Your C envelope is {budgets['C']}, attack plan {budgets['A']}. "
+            "Do not invent a second midfield star."
         )
 
     left, right = st.columns((0.42, 0.58))
@@ -425,13 +598,15 @@ def main() -> None:
             ]
             outlooks = [player_outlook(r) for _, r in show.iterrows()]
             show["Exp"] = [o["exp"] for o in outlooks]
-            show["±"] = [o["std"] for o in outlooks]
+            show["Game ±"] = [o["std"] for o in outlooks]
+            show["Season ±"] = [o["season_std"] for o in outlooks]
             show["Boom"] = [o["ceiling"] for o in outlooks]
             show["Bust"] = [o["floor"] for o in outlooks]
         else:
             show["Live"] = []
             show["Exp"] = []
-            show["±"] = []
+            show["Game ±"] = []
+            show["Season ±"] = []
             show["Boom"] = []
             show["Bust"] = []
 
@@ -439,7 +614,7 @@ def main() -> None:
             [
                 "Role_Rank", "Nome", "Squadra", "R", "Tier",
                 "FVMp_500", "Target_Price", "Hard_Max", "Live",
-                "Exp", "±", "Boom", "Bust",
+                "Exp", "Game ±", "Season ±", "Boom", "Bust",
                 "Fanta_Bonus", "Scout_Note",
             ]
         ].rename(
@@ -498,7 +673,8 @@ def main() -> None:
             )
             ol = player_outlook(row)
             st.markdown(
-                f"**Exp {ol['exp']}** · boom {ol['ceiling']} · bust {ol['floor']} · ±{ol['std']} ({ol['label']})"
+                f"**Exp {ol['exp']}** · boom {ol['ceiling']} · bust {ol['floor']} · "
+                f"game ±{ol['std']} · season ±{ol['season_std']} ({ol['label']})"
             )
             m1, m2, m3 = st.columns(3)
             m1.metric("Target", target)
@@ -507,6 +683,48 @@ def main() -> None:
             note = str(row.get("Scout_Note") or "")
             if note:
                 st.write(note)
+
+            if is_plan_b_player(row):
+                hyp_gone = gone | {int(row["Id"])}
+                hyp_unique = bool(
+                    (
+                        catalog["R"].eq("D")
+                        & catalog["Unique_Bonus"]
+                        & ~catalog["Id"].isin(hyp_gone)
+                    ).any()
+                )
+                hyp_budgets = effective_position_budgets(
+                    mine["owns_unique_d"],
+                    bool(hyp_unique),
+                    mine["owns_c_star"],
+                    c_star_still_available(catalog, hyp_gone),
+                    spent_d=mine["spent"]["D"],
+                    spent_c=mine["spent"]["C"],
+                )
+                hyp_attack, _, _ = flexible_attack_reserve(
+                    hyp_budgets["A"],
+                    opp_wallets,
+                    bool(state.get("flexible_reserve")),
+                    enough,
+                )
+                if mine["counts"]["A"] > 0:
+                    hyp_attack = empty_slots(mine["counts"], "A") * MIN_BID
+                alts = available[
+                    (available["R"] == role) & (available["Id"] != int(row["Id"]))
+                ].sort_values("Role_Rank").head(3)
+                st.markdown("**Plan B if he goes elsewhere** (Live Max with dump rules applied)")
+                if len(alts):
+                    for _, alt in alts.iterrows():
+                        alt_live = live_for_row(
+                            alt, mine["credits"], mine["counts"], mine["spent"],
+                            hyp_attack, hyp_budgets,
+                        )
+                        st.caption(
+                            f"{alt['Nome']} · {alt['Squadra']} · Live {alt_live} · "
+                            f"tgt {int(alt['Target_Price'])} max {int(alt['Hard_Max'])}"
+                        )
+                else:
+                    st.caption("No replacement left in this role.")
 
             default_price = max(MIN_BID, min(target, live) if live > 0 else target)
             price = st.number_input(
@@ -537,41 +755,40 @@ def main() -> None:
                 st.caption("Logging an opponent win — Live Max above is still yours.")
 
             if st.button("Log sale", type="primary", use_container_width=True):
-                buyer_book = books[buyer]
-                if empty_slots(buyer_book["counts"], role) <= 0:
-                    st.error(f"{buyer} has no {ROLE_NAMES[role]} slot left.")
-                elif int(price) > buyer_book["credits"]:
-                    st.error(f"{buyer} only has {buyer_book['credits']} credits.")
+                err = log_sale(state, row, buyer, int(price), books)
+                if err:
+                    st.error(err)
                 else:
-                    state["purchases"].append(
-                        {
-                            "id": int(row["Id"]),
-                            "nome": str(row["Nome"]),
-                            "squadra": str(row["Squadra"]),
-                            "role": role,
-                            "buyer": buyer,
-                            "price": int(price),
-                            "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                        }
-                    )
-                    save_state(state)
+                    st.rerun()
+            if st.button("Log at 1", use_container_width=True):
+                err = log_sale(state, row, buyer, MIN_BID, books)
+                if err:
+                    st.error(err)
+                else:
                     st.rerun()
 
     with st.expander(
-        f"My squad · exp {mine['rating']['exp']} · boom {mine['rating']['ceiling']} · "
-        f"bust {mine['rating']['floor']} · ±{mine['rating']['std']}",
+        f"My squad · XI {mine['rating']['exp']} · boom {mine['rating']['ceiling']} · "
+        f"bust {mine['rating']['floor']} · season ±{mine['rating']['std']}",
         expanded=False,
     ):
         render_squad(mine, budgets)
 
     with st.expander("Room", expanded=True):
         st.caption(
-            "You plus 7 opponents. Highest A-wallet among the 7 is the price-setter; "
-            "the other 6 cannot outbid that person by themselves. You are not counted as an opponent."
+            "You plus 7 opponents. Need / Can spend are for the role on the radio. "
+            "Can spend = max bid without failing to fill the roster. "
+            "Highest A-wallet among the 7 is the attack price-setter; you are not counted."
         )
+        live_role = state["current_role"]
         rows = []
+        richest = ("", -1)
         for name in state["managers"]:
             b = books[name]
+            need = empty_slots(b["counts"], live_role)
+            can = max_theoretical_bid(b["credits"], b["counts"]) if need else 0
+            if need and can > richest[1]:
+                richest = (name, can)
             rows.append(
                 {
                     "Manager": name + (" (you)" if name == me_name else ""),
@@ -580,22 +797,25 @@ def main() -> None:
                     "D": f"{b['counts']['D']}/{ROSTER['D']}",
                     "C": f"{b['counts']['C']}/{ROSTER['C']}",
                     "A": f"{b['counts']['A']}/{ROSTER['A']}",
+                    "Need": f"{need} {live_role}",
+                    "Can spend": can,
                     "Max bid now": max_theoretical_bid(b["credits"], b["counts"]),
                     "A wallet": attack_wallet(b["credits"], b["counts"]),
-                    "Exp": b["rating"]["exp"],
-                    "±": b["rating"]["std"],
+                    "XI Exp": b["rating"]["exp"],
+                    "Season ±": b["rating"]["std"],
                     "Boom": b["rating"]["ceiling"],
                     "Bust": b["rating"]["floor"],
                 }
             )
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-        st.caption("A wallet = credits left after filling remaining P/D/C at 1.")
+        extra = f"Richest Can spend in {live_role}: {richest[0]} {richest[1]}. " if richest[1] >= 0 else ""
+        st.caption(extra + "A wallet = credits left after filling remaining P/D/C at 1. XI Exp is 3-4-3.")
         for name in state["managers"]:
             if name == me_name:
                 continue
             b = books[name]
             with st.expander(
-                f"{name} · exp {b['rating']['exp']} · {b['credits']} left · {roster_label(b['counts'])}",
+                f"{name} · XI {b['rating']['exp']} · {b['credits']} left · {roster_label(b['counts'])}",
                 expanded=False,
             ):
                 render_squad(b)
