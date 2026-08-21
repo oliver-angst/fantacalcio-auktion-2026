@@ -5,25 +5,32 @@ Live Fantacalcio auction board.
     streamlit run auction_app.py
 
 Reads output/player_analysis.csv (frozen prices). Purchases are saved to
-data/auction_state.json so a refresh does not wipe the night.
+data/auction_state.json and copied into backup/ so a refresh does not wipe
+the night.
 """
 
 from __future__ import annotations
 
-import base64
+import importlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
 
+import fantacalcio_auction_analyzer as _analyzer
+
+importlib.reload(_analyzer)
 from fantacalcio_auction_analyzer import (
     SETTINGS,
     ROLE_NAMES,
+    att_war_stats,
     attack_wallet,
+    buy_what_if,
     c_star_still_available,
+    cash_checkpoints,
+    competitors_who_can_outbid,
     effective_position_budgets,
     empty_slots,
     enough_data_for_flex,
@@ -31,16 +38,20 @@ from fantacalcio_auction_analyzer import (
     is_c_star,
     is_plan_b_player,
     live_max_bid,
+    live_max_components,
     max_theoretical_bid,
     minimum_cost_to_finish,
+    next_bid_status,
     player_outlook,
+    remaining_by_tier,
+    role_inflation,
     role_leftover_max,
     squad_outlook,
 )
 
 ROOT = Path(__file__).resolve().parent
 STATE_PATH = ROOT / "data" / "auction_state.json"
-SNAPSHOT_DIR = ROOT / "data" / "auction_snapshots"
+BACKUP_DIR = ROOT / "backup"
 CHECKPOINT_EVERY = 5
 ROSTER = SETTINGS["roster"]
 STARTING = SETTINGS["starting_budget"]
@@ -89,68 +100,45 @@ def load_state() -> dict:
 
 def save_state(state: dict) -> None:
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = state_json(state)
     tmp = STATE_PATH.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.write_text(payload, encoding="utf-8")
     tmp.replace(STATE_PATH)
+    write_latest_backup(payload)
 
 
 def state_json(state: dict) -> str:
     return json.dumps(state, indent=2, ensure_ascii=False)
 
 
+def write_latest_backup(payload: str) -> Path:
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    path = BACKUP_DIR / "latest.json"
+    path.write_text(payload, encoding="utf-8")
+    return path
+
+
 def write_checkpoint(state: dict) -> Path | None:
     n = len(state.get("purchases") or [])
     if n <= 0 or n % CHECKPOINT_EVERY != 0:
         return None
-    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     payload = state_json(state)
-    path = SNAPSHOT_DIR / f"after_{n}.json"
+    path = BACKUP_DIR / f"after_{n}.json"
     path.write_text(payload, encoding="utf-8")
-    (SNAPSHOT_DIR / "latest.json").write_text(payload, encoding="utf-8")
+    write_latest_backup(payload)
     return path
-
-
-def trigger_json_download(payload: str, filename: str) -> None:
-    b64 = base64.b64encode(payload.encode("utf-8")).decode("ascii")
-    components.html(
-        f"""
-        <script>
-        const a = document.createElement('a');
-        a.href = 'data:application/json;base64,{b64}';
-        a.download = {filename!r};
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        </script>
-        """,
-        height=0,
-    )
 
 
 def render_checkpoint_banner(state: dict) -> None:
     n = int(st.session_state.get("_checkpoint_n") or 0)
     if n <= 0 or st.session_state.get("_checkpoint_acked") == n:
         return
-    payload = state_json(state)
-    fname = f"auction_state_{n}.json"
-    st.warning(
-        f"Checkpoint after **{n}** sales. A copy was written locally and a download "
-        "should start. If the browser blocked it, use the button."
-    )
-    st.download_button(
-        f"Download checkpoint ({n} sales)",
-        data=payload,
-        file_name=fname,
-        mime="application/json",
-        use_container_width=True,
-        key=f"checkpoint_dl_{n}",
-    )
+    path = BACKUP_DIR / f"after_{n}.json"
+    st.success(f"Saved `{path.relative_to(ROOT).as_posix()}` in the project backup folder.")
     if st.button("Got it — hide this", use_container_width=True, key=f"checkpoint_ack_{n}"):
         st.session_state._checkpoint_acked = n
         st.rerun()
-    if st.session_state.get("_checkpoint_dl_fired") != n:
-        trigger_json_download(payload, fname)
-        st.session_state._checkpoint_dl_fired = n
 
 
 def mark_checkpoint(state: dict) -> None:
@@ -160,7 +148,6 @@ def mark_checkpoint(state: dict) -> None:
     write_checkpoint(state)
     st.session_state._checkpoint_n = n
     st.session_state._checkpoint_acked = None
-    st.session_state._checkpoint_dl_fired = None
 
 
 @st.cache_data(show_spinner=False)
@@ -346,6 +333,94 @@ def tone_color(tone: str) -> str:
     }.get(tone, "#6b7280")
 
 
+TOP_MARK_RANK = 15
+# Saturated fills + dark text so rows stay readable in Streamlit dark mode.
+ROW_PALETTE = {
+    "exit": ("#F0C400", "#1A1400", "#FFD400"),
+    "underdog": ("#3AA0F0", "#041018", "#7EC4FF"),
+    "top": ("#3CC866", "#04140A", "#6FCF7A"),
+}
+FLAG_LABELS = {
+    "exit": "EXIT",
+    "underdog": "UND",
+    "top": "TOP 15",
+}
+
+
+def row_palette() -> dict[str, tuple[str, str, str]]:
+    return ROW_PALETTE
+
+
+def last_buyer_name(state: dict, fallback: str) -> str:
+    purchases = state.get("purchases") or []
+    if not purchases:
+        return fallback
+    who = str(purchases[-1].get("buyer") or "")
+    if who in (state.get("managers") or []):
+        return who
+    return fallback
+
+
+def row_flag(row: pd.Series) -> str:
+    blob = " ".join(
+        str(row.get(col) or "")
+        for col in ("Scout_Note", "Recommendation", "Extra_Info")
+    ).lower()
+    if "exit" in blob:
+        return "exit"
+    if "underdog" in blob or "underpriced" in blob:
+        return "underdog"
+    try:
+        if float(row.get("Role_Rank") or 99) <= TOP_MARK_RANK:
+            return "top"
+    except (TypeError, ValueError):
+        pass
+    return ""
+
+
+def style_player_table(display: pd.DataFrame, flags: list[str]):
+    palette = row_palette()
+
+    def _row_css(row: pd.Series) -> list[str]:
+        flag = flags[int(row.name)] if int(row.name) < len(flags) else ""
+        if flag not in palette:
+            return [""] * len(row)
+        bg, fg, accent = palette[flag]
+        css = (
+            f"background-color: {bg}; color: {fg}; font-weight: 600; "
+            f"border-left: 6px solid {accent};"
+        )
+        return [css] * len(row)
+
+    return display.style.apply(_row_css, axis=1)
+
+
+def fmt_num(value) -> str:
+    """At most 2 decimals; whole numbers have no decimal part."""
+    if value is None or value == "":
+        return "—"
+    try:
+        if pd.isna(value):
+            return "—"
+    except (TypeError, ValueError):
+        pass
+    try:
+        number = round(float(value), 2)
+    except (TypeError, ValueError):
+        return str(value)
+    if abs(number - round(number)) < 1e-9:
+        return str(int(round(number)))
+    return f"{number:.2f}"
+
+
+def format_cols(frame: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
+    out = frame.copy()
+    for col in columns:
+        if col in out.columns:
+            out[col] = out[col].map(fmt_num)
+    return out
+
+
 def roster_label(counts: dict[str, int]) -> str:
     return " | ".join(f"{r} {counts.get(r, 0)}/{ROSTER[r]}" for r in ROLES)
 
@@ -354,12 +429,12 @@ def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
     rating = book.get("rating") or {}
     if rating:
         st.markdown(
-            f"**3-4-3 XI exp {rating['exp']}** · boom {rating['ceiling']} · "
-            f"bust {rating['floor']} · season ±{rating['std']}  \n"
-            f"<span style='opacity:0.7'>Paid-weighted {rating.get('paid_exp', rating['exp'])} · "
-            f"bought mean {rating.get('bought_exp', rating['exp'])} (n={rating['n_owned']}) · "
-            f"game ±{rating.get('game_std', rating['std'])}. "
-            f"XI is 1-3-4-3 by Exp; empty XI slots at 5.70. "
+            f"**3-4-3 XI exp {fmt_num(rating['exp'])}** · boom {fmt_num(rating['ceiling'])} · "
+            f"bust {fmt_num(rating['floor'])} · season ±{fmt_num(rating['std'])}  \n"
+            f"<span style='opacity:0.7'>Paid-weighted {fmt_num(rating.get('paid_exp', rating['exp']))} · "
+            f"bought mean {fmt_num(rating.get('bought_exp', rating['exp']))} (n={rating['n_owned']}) · "
+            f"game ±{fmt_num(rating.get('game_std', rating['std']))}. "
+            f"XI is 1-3-4-3 by Exp; empty XI slots at {fmt_num(5.7)}. "
             f"Season ± is roster uncertainty (same-club XI ×1.15). "
             f"Boom/bust = hot vs off game.</span>",
             unsafe_allow_html=True,
@@ -381,18 +456,21 @@ def render_squad(book: dict, budgets: dict[str, int] | None = None) -> None:
                 ) if c in view.columns
             ]
             st.dataframe(
-                view[keep].rename(
-                    columns={
-                        "nome": "Player",
-                        "squadra": "Club",
-                        "price": "Paid",
-                        "exp": "Exp",
-                        "std": "Game ±",
-                        "season_std": "Season ±",
-                        "ceiling": "Boom",
-                        "floor": "Bust",
-                        "label": "Var",
-                    }
+                format_cols(
+                    view[keep].rename(
+                        columns={
+                            "nome": "Player",
+                            "squadra": "Club",
+                            "price": "Paid",
+                            "exp": "Exp",
+                            "std": "Game ±",
+                            "season_std": "Season ±",
+                            "ceiling": "Boom",
+                            "floor": "Bust",
+                            "label": "Var",
+                        }
+                    ),
+                    ["Paid", "Exp", "Game ±", "Season ±", "Boom", "Bust"],
                 ),
                 hide_index=True,
                 use_container_width=True,
@@ -437,7 +515,7 @@ def main() -> None:
         flex = st.toggle(
             "Flexible A reserve",
             value=bool(state.get("flexible_reserve", True)),
-            help="If rivals are too poor to contest attack, release some of the 323 lock. Never below 260.",
+            help="If rivals are too poor to contest attack, release some of the 323 lock. Never below 300.",
         )
         if flex != state.get("flexible_reserve"):
             state["flexible_reserve"] = flex
@@ -461,9 +539,9 @@ def main() -> None:
 
         st.divider()
         st.caption(
-            f"Every sale writes data/auction_state.json. Every {CHECKPOINT_EVERY} sales "
-            "also writes data/auction_snapshots/ and tries to download a backup. "
-            "Cloud still sleeps — keep those files."
+            f"Every sale writes data/auction_state.json and backup/latest.json. "
+            f"Every {CHECKPOINT_EVERY} sales also writes backup/after_N.json in this project folder. "
+            "Cloud cannot see that folder — use Download if you are on Streamlit Cloud."
         )
         st.download_button(
             "Download auction state",
@@ -508,7 +586,6 @@ def main() -> None:
                 st.session_state._confirm_reset = False
                 st.session_state._checkpoint_n = 0
                 st.session_state._checkpoint_acked = None
-                st.session_state._checkpoint_dl_fired = None
                 st.rerun()
             if c_no.button("Cancel", use_container_width=True):
                 st.session_state._confirm_reset = False
@@ -527,8 +604,9 @@ def main() -> None:
         unique_left,
         mine["owns_c_star"],
         c_star_left,
-        spent_d=mine["spent"]["D"],
-        spent_c=mine["spent"]["C"],
+        spent=mine["spent"],
+        current_role=state["current_role"],
+        roster_counts=mine["counts"],
     )
     opp_wallets = [
         (n, attack_wallet(books[n]["credits"], books[n]["counts"]))
@@ -562,8 +640,42 @@ def main() -> None:
     c3.metric("Attack reserve", attack_res, delta=f"-{released} released" if released else None)
     c4.metric(f"{ROLE_NAMES[state['current_role']]} leftover", role_left)
     c5.metric("Min to finish", min_finish)
+    cp_cols = st.columns(3)
+    for col, item in zip(cp_cols, cash_checkpoints(mine["credits"], state["current_role"], budgets)):
+        label = item["label"]
+        if not item["active"]:
+            col.caption(f"{label} · wait ≥{item['target']}")
+            continue
+        col.markdown(
+            f"<div style='padding:8px 10px;border-radius:8px;background:{tone_color(item['tone'])};"
+            f"color:white;font-weight:700'>{label} · ≥{item['target']} · cash {mine['credits']}</div>",
+            unsafe_allow_html=True,
+        )
     st.caption(flex_note)
     st.caption(demand_line(books, state["managers"], state["current_role"]))
+    st.caption(remaining_by_tier(available, state["current_role"]))
+    inf_bits = []
+    for role in ROLES:
+        inf = role_inflation(purchases, catalog, role)
+        if inf is None:
+            continue
+        inf_bits.append(f"{role} {inf:.2f}x")
+    if inf_bits:
+        st.caption("Market vs FVMp: " + " · ".join(inf_bits) + ". Early overpay → protect A, do not raise this role.")
+    war = att_war_stats(books, state["managers"], me_name)
+    if state["current_role"] in ("C", "A") and war["loaded"] >= 5:
+        st.warning(
+            f"{war['loaded']}/8 managers still have {SETTINGS['att_floor_green']}+ free attack cash. "
+            "Do not treat a cheap P/D/C round as a reason to unlock A — the room is loaded."
+        )
+    if state["current_role"] == "A":
+        share_pct = war["share"] * 100
+        neutral_pct = war["neutral"] * 100
+        st.success(
+            f"ATT WAR MODE · free cash {war['free']} · league {war['league_free']} · "
+            f"your share {share_pct:.1f}% (neutral {neutral_pct:.1f}%) · rank {war['rank']}/{war['n']}. "
+            "Ask who can still beat you, not whether you can afford 150."
+        )
     if not unique_left and not mine["owns_unique_d"]:
         st.info(
             f"Unique D is gone. Your D envelope is {budgets['D']}, attack plan {budgets['A']}. "
@@ -610,6 +722,7 @@ def main() -> None:
             show["Boom"] = []
             show["Bust"] = []
 
+        flags = [row_flag(r) for _, r in show.iterrows()] if len(show) else []
         display = show[
             [
                 "Role_Rank", "Nome", "Squadra", "R", "Tier",
@@ -627,9 +740,27 @@ def main() -> None:
                 "Scout_Note": "Note",
             }
         )
-        st.caption("Click a row to put him on the clock. Search above if he is not in this list.")
+        if len(show):
+            display.insert(0, "Mark", [FLAG_LABELS.get(f, "") for f in flags])
+            display = format_cols(
+                display,
+                ["Rk", "FVMp", "Tgt", "Max", "Live", "Exp", "Game ±", "Season ±", "Boom", "Bust", "Bonus"],
+            )
+        pal = row_palette()
+        pills = "".join(
+            (
+                f"<span style='background:{pal[k][0]};color:{pal[k][1]};padding:3px 9px;"
+                f"border-radius:6px;font-weight:700;margin-right:8px;display:inline-block'>{lab}</span>"
+            )
+            for k, lab in (("exit", "exit risk"), ("underdog", "underdog"), ("top", "top 15"))
+        )
+        st.markdown(
+            "Click a row to put him on the clock. Search above if he is not in this list.<br>" + pills,
+            unsafe_allow_html=True,
+        )
+        styled = style_player_table(display, flags) if len(show) else display
         event = st.dataframe(
-            display,
+            styled,
             hide_index=True,
             use_container_width=True,
             height=420,
@@ -661,20 +792,43 @@ def main() -> None:
                 live_tone = "red"
             elif live < hard:
                 live_tone = "yellow"
+            flag = row_flag(row)
+            flag_label = {
+                "exit": "EXIT RISK",
+                "underdog": "UNDERDOG",
+                "top": f"TOP {TOP_MARK_RANK}",
+            }.get(flag, "")
+            pal = row_palette()
             st.markdown(f"### {row['Nome']}")
             st.caption(
                 f"{row['Squadra']} · {ROLE_NAMES.get(role, role)} · {row.get('Tier', '')}"
                 + (" · UNIQUE" if bool(row.get('Unique_Bonus')) else "")
             )
+            if flag in pal:
+                bg, fg, accent = pal[flag]
+                st.markdown(
+                    f"<div style='height:10px;border-radius:4px;background:{accent};margin:0 0 8px 0'></div>"
+                    f"<div style='display:inline-block;background:{bg};color:{fg};padding:4px 10px;"
+                    f"border-radius:6px;font-weight:700;margin-bottom:8px'>{flag_label}</div>",
+                    unsafe_allow_html=True,
+                )
             st.markdown(
                 f"<div style='font-size:72px;font-weight:700;line-height:1;color:{tone_color(live_tone)}'>{live}</div>"
                 "<div style='opacity:0.7;margin-bottom:8px'>LIVE MAX</div>",
                 unsafe_allow_html=True,
             )
+            caps = live_max_components(
+                mine["credits"], mine["counts"], mine["spent"], role, hard,
+                attack_reserve=attack_res, role_budget=budgets.get(role),
+            )
+            st.caption(
+                f"Player {caps['player']} · phase {caps['phase']} · reserve {caps['reserve']} · "
+                f"legal {caps['legal']} → Live {caps['live']}"
+            )
             ol = player_outlook(row)
             st.markdown(
-                f"**Exp {ol['exp']}** · boom {ol['ceiling']} · bust {ol['floor']} · "
-                f"game ±{ol['std']} · season ±{ol['season_std']} ({ol['label']})"
+                f"**Exp {fmt_num(ol['exp'])}** · boom {fmt_num(ol['ceiling'])} · bust {fmt_num(ol['floor'])} · "
+                f"game ±{fmt_num(ol['std'])} · season ±{fmt_num(ol['season_std'])} ({ol['label']})"
             )
             m1, m2, m3 = st.columns(3)
             m1.metric("Target", target)
@@ -698,8 +852,9 @@ def main() -> None:
                     bool(hyp_unique),
                     mine["owns_c_star"],
                     c_star_still_available(catalog, hyp_gone),
-                    spent_d=mine["spent"]["D"],
-                    spent_c=mine["spent"]["C"],
+                    spent=mine["spent"],
+                    current_role=state["current_role"],
+                    roster_counts=mine["counts"],
                 )
                 hyp_attack, _, _ = flexible_attack_reserve(
                     hyp_budgets["A"],
@@ -735,14 +890,33 @@ def main() -> None:
                 step=1,
                 key=f"price_{picked_id}",
             )
+            default_buyer = last_buyer_name(state, me_name)
+            buyer_index = (
+                state["managers"].index(default_buyer)
+                if default_buyer in state["managers"]
+                else state["managers"].index(me_name)
+            )
             buyer = st.selectbox(
                 "Winner",
                 state["managers"],
-                index=state["managers"].index(me_name),
-                key=f"buyer_{picked_id}",
+                index=buyer_index,
+                key=f"buyer_{picked_id}_{default_buyer}",
             )
             tone, reason = bid_tone(
                 int(price), target, hard, live, mine["credits"], mine["counts"], role
+            )
+            nxt_tone, nxt_reason = next_bid_status(int(price), live)
+            beat = competitors_who_can_outbid(
+                books, state["managers"], me_name, role, int(price)
+            )
+            st.markdown(
+                f"<div style='padding:10px 12px;border-radius:8px;background:{tone_color(nxt_tone)};"
+                f"color:white;font-weight:600;margin-bottom:8px'>{nxt_reason}</div>",
+                unsafe_allow_html=True,
+            )
+            st.caption(
+                f"Can still outbid {int(price)}: {len(beat)}/7"
+                + (f" ({', '.join(beat)})" if beat else "")
             )
             if buyer == me_name:
                 st.markdown(
@@ -750,7 +924,22 @@ def main() -> None:
                     f"{reason}</div>",
                     unsafe_allow_html=True,
                 )
-                st.caption(f"If you win at {int(price)}: {mine['credits'] - int(price)} credits left.")
+                what = buy_what_if(
+                    mine["credits"], mine["counts"], mine["spent"],
+                    role, int(price), budgets.get(role, 0),
+                )
+                role_flag = "OK" if what["role_ok"] else "OVER"
+                att_flag = "OK" if what["att_ok"] else "LOW"
+                att_bit = (
+                    f"ATT {what['proj_att']} (≥{what['att_floor']} {att_flag})"
+                    if what["pre_attack"]
+                    else f"cash vs finish {att_flag}"
+                )
+                st.caption(
+                    f"If you buy at {int(price)}: cash {what['cash_before']} → {what['cash_after']} · "
+                    f"{role} {what['slots_before']}→{what['slots_after']} left · "
+                    f"{role} leftover {what['role_left']} {role_flag} · {att_bit}"
+                )
             else:
                 st.caption("Logging an opponent win — Live Max above is still yours.")
 
@@ -768,8 +957,8 @@ def main() -> None:
                     st.rerun()
 
     with st.expander(
-        f"My squad · XI {mine['rating']['exp']} · boom {mine['rating']['ceiling']} · "
-        f"bust {mine['rating']['floor']} · season ±{mine['rating']['std']}",
+        f"My squad · XI {fmt_num(mine['rating']['exp'])} · boom {fmt_num(mine['rating']['ceiling'])} · "
+        f"bust {fmt_num(mine['rating']['floor'])} · season ±{fmt_num(mine['rating']['std'])}",
         expanded=False,
     ):
         render_squad(mine, budgets)
@@ -801,10 +990,10 @@ def main() -> None:
                     "Can spend": can,
                     "Max bid now": max_theoretical_bid(b["credits"], b["counts"]),
                     "A wallet": attack_wallet(b["credits"], b["counts"]),
-                    "XI Exp": b["rating"]["exp"],
-                    "Season ±": b["rating"]["std"],
-                    "Boom": b["rating"]["ceiling"],
-                    "Bust": b["rating"]["floor"],
+                    "XI Exp": fmt_num(b["rating"]["exp"]),
+                    "Season ±": fmt_num(b["rating"]["std"]),
+                    "Boom": fmt_num(b["rating"]["ceiling"]),
+                    "Bust": fmt_num(b["rating"]["floor"]),
                 }
             )
         st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
@@ -815,7 +1004,7 @@ def main() -> None:
                 continue
             b = books[name]
             with st.expander(
-                f"{name} · XI {b['rating']['exp']} · {b['credits']} left · {roster_label(b['counts'])}",
+                f"{name} · XI {fmt_num(b['rating']['exp'])} · {b['credits']} left · {roster_label(b['counts'])}",
                 expanded=False,
             ):
                 render_squad(b)

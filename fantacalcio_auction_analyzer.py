@@ -157,7 +157,10 @@ SETTINGS = {
     # stop starring midfield. Do not claw back credits already spent on C.
     "cheap_c_budget": 45,
     # Flexible A reserve: never drop below this, never release more than cap.
-    "attack_reserve_floor": 260,
+    "attack_reserve_floor": 300,
+    "att_floor_green": 300,
+    "att_floor_yellow": 285,
+    "checkpoint_yellow_slack": {"P": 10, "D": 15, "C": 15},
     "flexible_release_cap": 70,
     "rich_attack_wallet": 150,
     "whale_attack_wallet": 220,
@@ -168,6 +171,9 @@ SETTINGS = {
     "fvm_weight_mid_import": 0.32,
     "fvm_weight_lower_league": 0.70,
 }
+
+AUCTION_ORDER = ["P", "D", "C", "A"]
+TIER_ORDER = ["ELITE", "TOP", "STRONG", "VALUE", "DEPTH", "PUNT"]
 
 ROLE_NAMES = {
     "P": "Goalkeeper",
@@ -989,11 +995,65 @@ def attack_wallet(credits_remaining: int, roster_counts: dict[str, int]) -> int:
     return max(0, int(credits_remaining) - non_attack * min_bid)
 
 
+def buy_what_if(
+    credits: int,
+    roster_counts: dict[str, int],
+    spent_by_role: dict[str, int],
+    role: str,
+    price: int,
+    role_budget: int,
+) -> dict:
+    """Snapshot if you win this player at `price` — cash, slots, projected ATT."""
+    min_bid = SETTINGS["min_bid"]
+    after_counts = dict(roster_counts)
+    after_counts[role] = after_counts.get(role, 0) + 1
+    after_spent = dict(spent_by_role)
+    after_spent[role] = int(after_spent.get(role, 0)) + int(price)
+    cash_after = int(credits) - int(price)
+    slots_after = empty_slots(after_counts, role)
+    role_left = int(role_budget) - after_spent[role]
+    role_ok = role_left >= slots_after * min_bid
+    proj_att = attack_wallet(cash_after, after_counts)
+    still_pre_attack = empty_slots(after_counts, "A") == SETTINGS["roster"]["A"]
+    att_floor = int(SETTINGS["att_floor_green"])
+    att_ok = proj_att >= att_floor if still_pre_attack else cash_after >= minimum_cost_to_finish(after_counts)
+    return {
+        "cash_before": int(credits),
+        "cash_after": cash_after,
+        "slots_before": empty_slots(roster_counts, role),
+        "slots_after": slots_after,
+        "role_left": role_left,
+        "role_ok": role_ok,
+        "proj_att": proj_att,
+        "att_ok": att_ok,
+        "att_floor": att_floor,
+        "pre_attack": still_pre_attack,
+    }
+
+
+def remaining_by_tier(available: pd.DataFrame, role: str) -> str:
+    pool = available[available["R"] == role] if "R" in available.columns else available
+    if pool is None or pool.empty:
+        return f"{role} left: none"
+    counts = pool["Tier"].value_counts() if "Tier" in pool.columns else pd.Series(dtype=int)
+    bits = [f"{tier} {int(counts.get(tier, 0))}" for tier in TIER_ORDER if int(counts.get(tier, 0))]
+    extra = " · ".join(bits) if bits else "no tiers"
+    return f"{role} left: {extra} · n={len(pool)}"
+
+
 def max_theoretical_bid(credits_remaining: int, roster_counts: dict[str, int]) -> int:
     """Biggest single bid they can make right now without failing to fill the roster."""
     min_bid = SETTINGS["min_bid"]
     others = max(0, empty_slots(roster_counts) - 1)
     return max(min_bid, int(credits_remaining) - others * min_bid)
+
+
+def role_is_finished(current_role: str, roster_counts: dict[str, int], role: str) -> bool:
+    if role not in AUCTION_ORDER or current_role not in AUCTION_ORDER:
+        return False
+    if AUCTION_ORDER.index(current_role) > AUCTION_ORDER.index(role):
+        return True
+    return empty_slots(roster_counts, role) <= 0
 
 
 def effective_position_budgets(
@@ -1003,25 +1063,41 @@ def effective_position_budgets(
     c_star_available: bool = True,
     spent_d: int = 0,
     spent_c: int = 0,
+    spent: dict[str, int] | None = None,
+    current_role: str = "P",
+    roster_counts: dict[str, int] | None = None,
 ) -> dict[str, int]:
     """
     Dimarco path uses D 65 / A 323. C-star path uses C 90.
 
     If the unique D is gone and you do not own him, D drops toward 35 and
     leftover moves to attack. Same for the last C-star (C toward 45).
-    Credits already spent in the role are not clawed back.
+    Finished-role underspend rolls to A (GK 18/22 raises A, it does not raise D).
+    Credits already spent in a role are not clawed back.
     """
     budgets = dict(SETTINGS["position_budgets"])
+    spent_map = {"P": 0, "D": int(spent_d), "C": int(spent_c), "A": 0}
+    if spent:
+        for role, value in spent.items():
+            spent_map[role] = int(value or 0)
+    counts = roster_counts or {}
     if not (unique_d_available or you_own_unique_d):
-        new_d = max(SETTINGS["cheap_d_budget"], int(spent_d))
+        new_d = max(SETTINGS["cheap_d_budget"], spent_map["D"])
         extra = max(0, budgets["D"] - new_d)
         budgets["D"] = new_d
         budgets["A"] = budgets["A"] + extra
     if not (c_star_available or you_own_c_star):
-        new_c = max(SETTINGS["cheap_c_budget"], int(spent_c))
+        new_c = max(SETTINGS["cheap_c_budget"], spent_map["C"])
         extra_c = max(0, budgets["C"] - new_c)
         budgets["C"] = new_c
         budgets["A"] = budgets["A"] + extra_c
+    for role in ("P", "D", "C"):
+        if not role_is_finished(current_role, counts, role):
+            continue
+        unused = max(0, budgets[role] - spent_map.get(role, 0))
+        if unused:
+            budgets[role] = spent_map.get(role, 0)
+            budgets["A"] = budgets["A"] + unused
     return budgets
 
 
@@ -1111,6 +1187,52 @@ def required_attack_reserve(
     return remaining_attack_slots * SETTINGS["min_bid"]
 
 
+def live_max_components(
+    current_budget: int,
+    roster_counts: dict[str, int],
+    spent_by_role: dict[str, int],
+    player_role: str,
+    player_hard_max: int,
+    attack_reserve: int | None = None,
+    role_budget: int | None = None,
+) -> dict[str, int]:
+    """Player / legal / phase / reserve caps and the Live Max (their min)."""
+    min_bid = SETTINGS["min_bid"]
+    zeros = {"player": 0, "legal": 0, "phase": 0, "reserve": 0, "live": 0}
+    if empty_slots(roster_counts, player_role) <= 0:
+        return zeros
+
+    counts_after = dict(roster_counts)
+    counts_after[player_role] = counts_after.get(player_role, 0) + 1
+    min_finish_after = minimum_cost_to_finish(counts_after)
+    legal = max(0, int(current_budget) - min_finish_after)
+
+    if player_role != "A":
+        reserve_lock = (
+            SETTINGS["position_budgets"]["A"]
+            if attack_reserve is None
+            else int(attack_reserve)
+        )
+        extra_attack = max(0, reserve_lock - empty_slots(counts_after, "A") * min_bid)
+    else:
+        extra_attack = 0
+    reserve = max(0, int(current_budget) - min_finish_after - extra_attack)
+    phase = (
+        role_leftover_max(player_role, roster_counts, spent_by_role, int(role_budget))
+        if role_budget is not None
+        else legal
+    )
+    player = max(0, int(player_hard_max))
+    live = max(0, min(player, legal, phase, reserve))
+    return {
+        "player": player,
+        "legal": legal,
+        "phase": phase,
+        "reserve": reserve,
+        "live": live,
+    }
+
+
 def live_max_bid(
     current_budget: int,
     roster_counts: dict[str, int],
@@ -1126,36 +1248,130 @@ def live_max_bid(
     For P/D/C: protect attack reserve + min-finish + role leftover.
     For A: min-finish only (attack money is meant to be spent).
     """
-    min_bid = SETTINGS["min_bid"]
-    if empty_slots(roster_counts, player_role) <= 0:
-        return 0
+    return live_max_components(
+        current_budget,
+        roster_counts,
+        spent_by_role,
+        player_role,
+        player_hard_max,
+        attack_reserve=attack_reserve,
+        role_budget=role_budget,
+    )["live"]
 
-    counts_after = dict(roster_counts)
-    counts_after[player_role] = counts_after.get(player_role, 0) + 1
-    min_finish_after = minimum_cost_to_finish(counts_after)
 
-    if player_role != "A":
-        reserve = (
-            SETTINGS["position_budgets"]["A"]
-            if attack_reserve is None
-            else int(attack_reserve)
-        )
-        attacker_slots_remaining = empty_slots(counts_after, "A")
-        extra_attack_reserve = max(0, reserve - attacker_slots_remaining * min_bid)
-    else:
-        extra_attack_reserve = 0
+def next_bid_status(hammer: int, live: int) -> tuple[str, str]:
+    bid = int(hammer)
+    cap = int(live)
+    if bid <= 0:
+        return "neutral", "Enter a price."
+    if bid > cap:
+        return "red", f"WALK AWAY · {bid} is above Live Max {cap}."
+    if bid == cap:
+        return "yellow", f"LAST SAFE BID · {bid} = Live Max."
+    return "green", f"SAFE · headroom {cap - bid} to Live Max {cap}."
 
-    liquidity_max = int(current_budget) - min_finish_after - extra_attack_reserve
-    liquidity_max = max(0, liquidity_max)
-    capped = min(int(player_hard_max), liquidity_max)
 
-    if role_budget is not None:
-        leftover = role_leftover_max(
-            player_role, roster_counts, spent_by_role, int(role_budget)
-        )
-        capped = min(capped, leftover)
+def cash_checkpoints(
+    credits: int,
+    current_role: str,
+    budgets: dict[str, int],
+) -> list[dict]:
+    """Traffic lights vs our plan, not Sky's 25/45/115/315."""
+    start = SETTINGS["starting_budget"]
+    slack = SETTINGS["checkpoint_yellow_slack"]
+    after_p = start - int(budgets["P"])
+    after_d = after_p - int(budgets["D"])
+    into_a = int(SETTINGS["att_floor_green"])
+    idx = AUCTION_ORDER.index(current_role) if current_role in AUCTION_ORDER else 0
+    specs = [
+        ("After P", after_p, after_p - slack["P"], idx >= 0),
+        ("After D", after_d, after_d - slack["D"], idx >= 1),
+        ("Into A", into_a, int(SETTINGS["att_floor_yellow"]), idx >= 2),
+    ]
+    out = []
+    for label, green_at, yellow_at, active in specs:
+        if not active:
+            tone = "neutral"
+        elif credits >= green_at:
+            tone = "green"
+        elif credits >= yellow_at:
+            tone = "yellow"
+        else:
+            tone = "red"
+        out.append({"label": label, "target": green_at, "tone": tone, "active": active})
+    return out
 
-    return max(0, capped)
+
+def role_inflation(purchases: list[dict], catalog: pd.DataFrame, role: str) -> float | None:
+    if catalog is None or catalog.empty or "Id" not in catalog.columns:
+        return None
+    by_id = catalog.set_index("Id")
+    actual = 0.0
+    expected = 0.0
+    n = 0
+    for rec in purchases:
+        if rec.get("role") != role:
+            continue
+        try:
+            pid = int(rec["id"])
+            price = float(rec.get("price") or 0)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if pid not in by_id.index:
+            continue
+        hit = by_id.loc[pid]
+        if isinstance(hit, pd.DataFrame):
+            hit = hit.iloc[0]
+        anchor = hit.get("FVMp_500")
+        if pd.isna(anchor):
+            continue
+        actual += price
+        expected += float(anchor)
+        n += 1
+    if n == 0 or expected <= 0:
+        return None
+    return actual / expected
+
+
+def competitors_who_can_outbid(
+    books: dict,
+    managers: list[str],
+    me_name: str,
+    role: str,
+    current_bid: int,
+) -> list[str]:
+    names = []
+    for name in managers:
+        if name == me_name:
+            continue
+        book = books.get(name)
+        if not book or empty_slots(book["counts"], role) <= 0:
+            continue
+        if max_theoretical_bid(book["credits"], book["counts"]) > int(current_bid):
+            names.append(name)
+    return names
+
+
+def att_war_stats(books: dict, managers: list[str], me_name: str) -> dict:
+    free: dict[str, int] = {}
+    for name in managers:
+        book = books[name]
+        slots = empty_slots(book["counts"], "A")
+        free[name] = max(0, int(book["credits"]) - slots * SETTINGS["min_bid"])
+    total = sum(free.values())
+    mine = free.get(me_name, 0)
+    share = (mine / total) if total else 0.0
+    ranked = sorted(free.values(), reverse=True)
+    rank = ranked.index(mine) + 1 if mine in ranked else len(managers)
+    return {
+        "free": mine,
+        "league_free": total,
+        "share": share,
+        "neutral": 1.0 / max(1, len(managers)),
+        "rank": rank,
+        "n": len(managers),
+        "loaded": sum(1 for v in free.values() if v >= SETTINGS["att_floor_green"]),
+    }
 
 
 # -------------------------------------------------------------------

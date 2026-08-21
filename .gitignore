@@ -14,5 +14,6 @@ Thumbs.db
 # FotMob raw cache is large and not needed to run the board
 data/fotmob_cache/
 
-# Live auction night backups
-data/auction_snapshots/
+# Live auction night backups (json files stay local)
+backup/*.json
+!backup/.gitkeep
